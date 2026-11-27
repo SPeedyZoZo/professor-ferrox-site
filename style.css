@@ -1,0 +1,39 @@
+:root {
+  --ink: #111214;
+  --graphite: #1c1d21;
+  --slate: #2a2c31;
+  --ash: #8c8f96;
+  --bone: #ece7df;
+  --sand: #cbb89d;
+  --copper: #c46a3a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--ink); }
+body {
+  margin: 0;
+  padding: 0 20px;
+  background: var(--ink);
+  color: var(--bone);
+  font: 17px/1.65 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 680px; margin: 0 auto; padding: 56px 0 72px; }
+h1, h2 { font-family: "Fredoka", "Nunito", system-ui, sans-serif; font-weight: 600; line-height: 1.15; }
+h1 { font-size: clamp(2.2rem, 7vw, 3.2rem); margin: 18px 0 8px; }
+h2 { font-size: 1.3rem; margin: 40px 0 8px; color: var(--sand); }
+p, li { color: var(--bone); }
+.lede { font-size: 1.15rem; color: var(--ash); margin-top: 0; }
+.card {
+  background: var(--graphite);
+  border: 1px solid var(--slate);
+  border-radius: 18px;
+  padding: 20px 22px;
+  margin: 28px 0;
+}
+a { color: var(--copper); text-underline-offset: 3px; }
+a:hover { color: var(--sand); }
+nav { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 8px; }
+.mark { width: 112px; height: auto; display: block; }
+.muted { color: var(--ash); font-size: 0.95rem; }
+footer { border-top: 1px solid var(--slate); margin-top: 56px; padding-top: 18px; }
+ul { padding-left: 1.2em; }
