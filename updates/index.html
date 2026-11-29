@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ferrox updates</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ferrox">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #111214; --graphite: #1c1d21; --slate: #2a2c31; --ash: #8c8f96; --bone: #ece7df;
+    --sand: #cbb89d; --copper: #c46a3a; --moss: #7d8a5a; --brick: #b5523b; --deep: #16171a;
+    --copper-tint: rgba(196,106,58,.12);
+    --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--ink); color: var(--bone); }
+  body { font: 600 15px/1.5 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .display { font-family: "Fredoka", "Nunito", sans-serif; font-weight: 600; }
+  [hidden] { display: none !important; }
+
+  /* ---------- lock ---------- */
+  #lock { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; padding: calc(24px + var(--st)) 16px calc(24px + var(--sb)); background: var(--ink); }
+  #lock h1 { margin: 4px 0 0; font-size: 26px; }
+  #lock .hint { color: var(--ash); font-weight: 700; min-height: 22px; text-align: center; }
+  #lock .hint.bad { color: var(--brick); }
+  .dots { display: flex; gap: 16px; margin: 6px 0 8px; }
+  .dots span { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--ash); transition: .12s; }
+  .dots span.on { background: var(--copper); border-color: var(--copper); }
+  .pad { display: grid; grid-template-columns: repeat(3, 76px); gap: 16px 22px; }
+  .pad button { width: 76px; height: 76px; border-radius: 50%; background: var(--graphite); border: 2px solid var(--slate);
+    font: 600 30px "Fredoka", sans-serif; color: var(--bone); transition: background .1s; }
+  .pad button:active { background: var(--slate); }
+  .pad button.ghost { background: none; border-color: transparent; font-size: 22px; color: var(--ash); }
+  .remember { display: flex; align-items: center; gap: 10px; color: var(--ash); font-weight: 700; margin-top: 4px; }
+  .remember input { width: 20px; height: 20px; accent-color: var(--copper); }
+  .tip { color: var(--ash); font-size: 13px; text-align: center; max-width: 300px; opacity: .8; }
+  .shake { animation: shake .38s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
+
+  /* ---------- app chrome ---------- */
+  header.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px;
+    padding: calc(12px + var(--st)) 16px 12px; background: rgba(17,18,20,.88); backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--slate); }
+  header.top .t { flex: 1; min-width: 0; }
+  header.top h1 { margin: 0; font-size: 20px; line-height: 1.1; }
+  header.top .sub { color: var(--ash); font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--ash);
+    background: var(--graphite); border: 1px solid var(--slate); }
+  .icon-btn:active { background: var(--slate); }
+  .icon-btn.spin svg { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  main { max-width: 680px; margin: 0 auto; padding: 14px 16px calc(96px + var(--sb)); }
+  body.on-board main { max-width: 1240px; }
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: 1fr 1fr;
+    background: rgba(17,18,20,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--slate); padding: 6px 12px calc(6px + var(--sb)); }
+  nav.tabs button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; color: var(--ash);
+    font-weight: 800; font-size: 12px; position: relative; }
+  nav.tabs button.on { color: var(--copper); }
+  nav.tabs .badge { position: absolute; top: 2px; left: calc(50% + 8px); min-width: 18px; height: 18px; padding: 0 5px;
+    border-radius: 9px; background: var(--copper); color: var(--ink); font-size: 11px; line-height: 18px; }
+
+  /* ---------- inbox ---------- */
+  .needs { background: var(--graphite); border: 2px solid var(--copper); border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; }
+  .needs h2 { margin: 0 0 6px; font-size: 16px; color: var(--copper); display: flex; align-items: center; gap: 8px; }
+  .needs ul { margin: 0; padding-left: 18px; } .needs li { margin: 6px 0; } .needs li::marker { color: var(--copper); }
+  .needs .since { color: var(--ash); font-size: 12px; font-weight: 700; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 4px; padding: 0 16px 6px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; padding: 7px 14px; border-radius: 999px; background: var(--graphite); border: 1px solid var(--slate);
+    color: var(--ash); font-weight: 800; font-size: 13px; }
+  .chip.on { background: var(--bone); border-color: var(--bone); color: var(--ink); }
+  .chip b { opacity: .6; margin-left: 4px; }
+  .day { margin: 18px 4px 8px; color: var(--ash); font-weight: 800; font-size: 13px; letter-spacing: .04em; }
+  .group { background: var(--graphite); border: 1px solid var(--slate); border-radius: 16px; overflow: hidden; }
+  .mail { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 13px 14px; position: relative; text-align: left; width: 100%; }
+  .mail + .mail { border-top: 1px solid var(--slate); }
+  .mail:active { background: #202126; }
+  .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); border: 2px solid var(--slate); }
+  .from { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; color: var(--ash); }
+  .from .k { text-transform: lowercase; }
+  .subj { font-weight: 800; font-size: 16px; line-height: 1.3; color: var(--bone); margin-top: 1px; }
+  .snip { color: var(--ash); font-size: 14px; line-height: 1.4; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden; }
+  .body { display: none; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.55; margin-top: 8px; color: var(--bone); }
+  .mail.open .body { display: block; } .mail.open .snip { display: none; }
+  .mail.read .subj { font-weight: 700; color: #d9d4cc; }
+  .mail.unread .subj::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--copper);
+    margin-right: 7px; vertical-align: 2px; }
+  .mail.latest { background: linear-gradient(90deg, var(--copper-tint), transparent 70%); }
+  .mail.latest::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--copper); }
+  .tag-latest { display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: .05em; color: var(--ink); background: var(--copper);
+    border-radius: 6px; padding: 1px 7px; margin-right: 6px; vertical-align: 1px; }
+  .empty { text-align: center; color: var(--ash); padding: 40px 0; }
+
+  /* ---------- board ---------- */
+  .progress { background: var(--graphite); border: 1px solid var(--slate); border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; }
+  .progress .row { display: flex; justify-content: space-between; font-weight: 800; }
+  .progress .row span { color: var(--ash); font-size: 13px; }
+  .bar { height: 8px; border-radius: 4px; background: var(--slate); margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--copper); border-radius: 4px; }
+  .board { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px 8px; scrollbar-width: none; }
+  .board::-webkit-scrollbar { display: none; }
+  .col { flex: 0 0 84%; scroll-snap-align: start; background: var(--deep); border: 1px solid var(--slate); border-radius: 16px; padding: 12px; align-self: flex-start; }
+  .col h3 { margin: 2px 4px 4px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .col h3 .n { margin-left: auto; font: 800 12px "Nunito"; color: var(--ash); background: var(--graphite); border-radius: 999px; padding: 1px 9px; }
+  .col h3 i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .card { background: var(--graphite); border: 1px solid var(--slate); border-radius: 12px; padding: 11px 13px; margin-top: 10px; }
+  .card .t { font-weight: 800; line-height: 1.35; }
+  .card .m { color: var(--ash); font-size: 12px; font-weight: 800; margin-top: 4px; }
+  .col.needs .card { border-color: var(--copper); }
+  .col.done .card .t { color: #cfcac2; }
+  .col .none { color: var(--ash); font-size: 14px; padding: 10px 4px 4px; }
+  .swipe { text-align: center; color: var(--ash); font-size: 12px; font-weight: 700; margin-top: 6px; }
+  @media (min-width: 900px) {
+    .board { display: grid; grid-template-columns: repeat(4, 1fr); overflow: visible; margin: 0; padding: 0; }
+    .col { flex: none; } .swipe { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ lock screen ============ -->
+<section id="lock">
+  <svg viewBox="0 0 120 72" width="96" aria-hidden="true"><g fill="none" stroke="#c46a3a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="46" r="17"/><circle cx="88" cy="46" r="17"/><path d="M49 44 Q60 36 71 44"/><path d="M19.5 34.5 L15 11 L33 29"/><path d="M100.5 34.5 L105 11 L87 29"/></g></svg>
+  <h1 class="display">ferrox updates</h1>
+  <div class="hint" id="hint">enter your pin</div>
+  <div class="dots" id="dots"></div>
+  <div class="pad" id="pad"></div>
+  <label class="remember"><input type="checkbox" id="remember" checked> remember on this phone</label>
+  <div class="tip" id="tip">tip: add this page to your home screen (share → add to home screen) and it opens like an app.</div>
+</section>
+
+<!-- ============ app ============ -->
+<div id="app" hidden>
+  <header class="top">
+    <svg viewBox="0 0 120 72" width="42" aria-hidden="true"><g fill="none" stroke="#c46a3a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="46" r="17"/><circle cx="88" cy="46" r="17"/><path d="M49 44 Q60 36 71 44"/><path d="M19.5 34.5 L15 11 L33 29"/><path d="M100.5 34.5 L105 11 L87 29"/></g></svg>
+    <div class="t"><h1 class="display" id="title">inbox</h1><div class="sub" id="sub"></div></div>
+    <button class="icon-btn" id="refresh" aria-label="refresh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+    <button class="icon-btn" id="lockbtn" aria-label="lock"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+  </header>
+  <main>
+    <section id="inbox"></section>
+    <section id="board" hidden></section>
+  </main>
+  <nav class="tabs">
+    <button id="tab-inbox" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/></svg>inbox<span class="badge" id="b-inbox" hidden></span></button>
+    <button id="tab-board"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="11" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg>board<span class="badge" id="b-board" hidden></span></button>
+  </nav>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const LS = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+  };
+  const b64d = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const b64e = (u8) => btoa(String.fromCharCode.apply(null, u8));
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  let blob = null, data = null, key = null, entered = "", busy = false, lastFetch = 0, unread = new Set();
+  let filter = "all", tab = LS.get("ferrox.tab") === "board" ? "board" : "inbox";
+  const PINLEN = () => (blob && blob.pinlen) || 4;
+
+  // ---------- data + crypto ----------
+  async function fetchBlob() {
+    const r = await fetch("data.enc.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("http " + r.status);
+    lastFetch = Date.now();
+    return r.json();
+  }
+  async function deriveKey(pin) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64d(blob.salt), iterations: blob.iter, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+  }
+  async function open(k) {
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(blob.iv) }, k, b64d(blob.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  async function remembered() {
+    const s = LS.get("ferrox.k");
+    if (!s) return null;
+    try {
+      const o = JSON.parse(s);
+      if (o.salt !== blob.salt) { LS.del("ferrox.k"); return null; }
+      return await crypto.subtle.importKey("raw", b64d(o.k), { name: "AES-GCM" }, true, ["decrypt"]);
+    } catch (e) { LS.del("ferrox.k"); return null; }
+  }
+
+  // ---------- lock screen ----------
+  function drawDots() {
+    $("#dots").innerHTML = Array.from({ length: PINLEN() }, (_, i) => `<span class="${i < entered.length ? "on" : ""}"></span>`).join("");
+  }
+  function hint(t, bad) { const h = $("#hint"); h.textContent = t; h.classList.toggle("bad", !!bad); }
+  function buildPad() {
+    const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"];
+    $("#pad").innerHTML = keys.map((k) => k === "" ? "<span></span>" :
+      `<button type="button" data-k="${k}" class="${k === "⌫" ? "ghost" : ""}" aria-label="${k === "⌫" ? "delete" : k}">${k}</button>`).join("");
+    $("#pad").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) press(b.dataset.k); });
+    document.addEventListener("keydown", (e) => {
+      if ($("#lock").hidden) return;
+      if (/^\d$/.test(e.key)) press(e.key);
+      else if (e.key === "Backspace") press("⌫");
+    });
+  }
+  function press(k) {
+    if (busy) return;
+    if (k === "⌫") entered = entered.slice(0, -1);
+    else if (entered.length < PINLEN()) entered += k;
+    drawDots();
+    if (entered.length === PINLEN()) unlock();
+  }
+  async function unlock() {
+    if (!blob) { hint("can't reach the updates file. check your connection.", true); entered = ""; drawDots(); return; }
+    busy = true; hint("unlocking…");
+    try {
+      const k = await deriveKey(entered);
+      data = await open(k);
+      key = k;
+      if ($("#remember").checked) {
+        const raw = new Uint8Array(await crypto.subtle.exportKey("raw", k));
+        LS.set("ferrox.k", JSON.stringify({ salt: blob.salt, k: b64e(raw) }));
+      }
+      showApp();
+    } catch (e) {
+      hint("wrong pin, try again", true);
+      const d = $("#dots"); d.classList.remove("shake"); void d.offsetWidth; d.classList.add("shake");
+      if (navigator.vibrate) navigator.vibrate(120);
+    } finally { busy = false; entered = ""; drawDots(); }
+  }
+  function showLock(msg) {
+    key = null; data = null; entered = "";
+    $("#app").hidden = true; $("#lock").hidden = false;
+    hint(msg || "enter your pin"); drawDots();
+  }
+
+  // ---------- formatting ----------
+  const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+  const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const parse = (ts) => new Date(ts.length === 10 ? ts + "T12:00:00" : ts);
+  const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  function dayLabel(ts) {
+    const d = parse(ts), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
+    if (ymd(d) === ymd(now)) return "today";
+    if (ymd(d) === ymd(y)) return "yesterday";
+    return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  }
+  const shortDate = (s) => { if (!s) return ""; const d = parse(s); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+  const hhmm = (ts) => { const d = parse(ts); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+  function ago(ts) {
+    const m = Math.round((Date.now() - parse(ts)) / 60000);
+    if (m < 1) return "just now"; if (m < 60) return m + " min ago";
+    const h = Math.round(m / 60); if (h < 24) return h + " h ago";
+    return shortDate(ts);
+  }
+
+  const ICON = {
+    mark: (c) => `<svg width="24" viewBox="0 0 120 72"><g fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="46" r="17"/><circle cx="88" cy="46" r="17"/><path d="M49 44 Q60 36 71 44"/><path d="M19.5 34.5 L15 11 L33 29"/><path d="M100.5 34.5 L105 11 L87 29"/></g></svg>`,
+    check: (c) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+    bell: (c) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg>`,
+    sun: (c) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>`,
+    alert: (c) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.01"/></svg>`,
+    x: (c) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>`,
+  };
+  const KIND = {
+    progress: { label: "progress", icon: "mark", c: "#c46a3a" },
+    review: { label: "ready for you", icon: "bell", c: "#c46a3a" },
+    signoff: { label: "signed off", icon: "check", c: "#7d8a5a" },
+    digest: { label: "morning report", icon: "sun", c: "#cbb89d" },
+    warning: { label: "heads-up", icon: "alert", c: "#cbb89d" },
+    error: { label: "error", icon: "x", c: "#b5523b" },
+  };
+  const FILTERS = [
+    ["all", "all", () => true], ["review", "for you", (u) => u.kind === "review"],
+    ["signoff", "sign-offs", (u) => u.kind === "signoff"], ["digest", "reports", (u) => u.kind === "digest"],
+    ["problems", "problems", (u) => u.kind === "warning" || u.kind === "error"],
+  ];
+
+  // ---------- render ----------
+  function markUnread() {
+    const seen = LS.get("ferrox.seen");
+    const ups = data.updates || [];
+    unread = new Set(ups.filter((u, i) => seen ? u.ts > seen : i === 0).map((u) => u.id));
+    if (ups.length) LS.set("ferrox.seen", ups[0].ts);
+  }
+  function renderInbox() {
+    const ups = data.updates || [];
+    const latestId = ups.length ? ups[0].id : null;
+    let h = "";
+    if ((data.needs_you || []).length) {
+      h += `<div class="needs"><h2>${ICON.bell("#c46a3a")} ${data.needs_you.length === 1 ? "1 thing needs you" : data.needs_you.length + " things need you"}</h2><ul>` +
+        data.needs_you.map((a) => `<li>${esc(a.text)}${a.since ? ` <span class="since">· since ${esc(shortDate(a.since))}</span>` : ""}</li>`).join("") + "</ul></div>";
+    }
+    h += `<div class="chips">` + FILTERS.map(([id, label, fn]) => {
+      const n = ups.filter(fn).length;
+      return (id === "all" || n) ? `<button class="chip ${filter === id ? "on" : ""}" data-f="${id}">${label}<b>${n}</b></button>` : "";
+    }).join("") + `</div>`;
+    const fn = (FILTERS.find((f) => f[0] === filter) || FILTERS[0])[2];
+    const list = ups.filter(fn);
+    if (!list.length) h += `<div class="empty">nothing here yet</div>`;
+    let day = null;
+    list.forEach((u, idx) => {
+      const dl = dayLabel(u.ts);
+      if (dl !== day) { h += (day ? "</div>" : "") + `<div class="day">${dl}</div><div class="group">`; day = dl; }
+      const k = KIND[u.kind] || KIND.progress, latest = u.id === latestId;
+      h += `<button class="mail ${latest ? "latest open" : ""} ${unread.has(u.id) ? "unread" : "read"}" data-id="${esc(u.id)}">
+        <span class="av" style="border-color:${k.c}">${ICON[k.icon](k.c)}</span>
+        <span><span class="from"><span class="k" style="color:${k.c}">${k.label}</span><span>${u.approx ? esc(shortDate(u.ts)) : esc(hhmm(u.ts))}</span></span>
+        <span class="subj" style="display:block">${latest ? '<span class="tag-latest">latest</span>' : ""}${esc(u.title)}</span>
+        ${u.snippet ? `<span class="snip">${esc(u.snippet)}</span>` : ""}
+        ${u.body ? `<span class="body">${esc(u.body)}</span>` : ""}</span></button>`;
+    });
+    if (day) h += "</div>";
+    $("#inbox").innerHTML = h;
+  }
+  function renderBoard() {
+    const ph = data.phases || [];
+    const signed = ph.filter((p) => p.signed);
+    const active = ph.filter((p) => !p.signed && p.status !== "not started");
+    const next = ph.filter((p) => !p.signed && p.status === "not started");
+    const cur = active[0];
+    const pct = Math.round(100 * signed.length / Math.max(ph.length, 1));
+    const card = (t, m) => `<div class="card"><div class="t">${esc(t)}</div>${m ? `<div class="m">${esc(m)}</div>` : ""}</div>`;
+    const col = (cls, title, colour, cards) => `<div class="col ${cls}"><h3 class="display"><i style="background:${colour}"></i>${title}<span class="n">${cards.length}</span></h3>${cards.length ? cards.join("") : '<div class="none">nothing here</div>'}</div>`;
+    let h = `<div class="progress"><div class="row">${cur ? `phase ${cur.num}: ${esc(cur.name)}` : "all phases signed off"}<span>${signed.length} of ${ph.length} signed off</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+    h += `<div class="board">`;
+    h += col("needs", "needs you", "#c46a3a", (data.needs_you || []).map((a) => card(a.text, a.since ? "since " + shortDate(a.since) : "")));
+    h += col("doing", "in progress", "#cbb89d", active.map((p) => card(`phase ${p.num}: ${p.name}`, p.started ? "started " + shortDate(p.started) : p.status)));
+    h += col("next", "up next", "#8c8f96", next.map((p) => card(`phase ${p.num}: ${p.name}`, "")));
+    const done = signed.slice().reverse().map((p) => card(`phase ${p.num}: ${p.name}`, "signed off " + shortDate(p.signed)))
+      .concat((data.done_actions || []).slice().reverse().map((a) => card(a.text, a.done ? "done " + shortDate(a.done) : "done")));
+    h += col("done", "done", "#7d8a5a", done);
+    h += `</div><div class="swipe">swipe for more columns →</div>`;
+    $("#board").innerHTML = h;
+  }
+  function renderChrome() {
+    $("#title").textContent = tab;
+    const ups = data.updates || [];
+    $("#sub").textContent = "updated " + ago(data.generated);
+    const bi = $("#b-inbox"), bb = $("#b-board"), nu = (data.needs_you || []).length;
+    bi.hidden = !unread.size; bi.textContent = unread.size;
+    bb.hidden = !nu; bb.textContent = nu;
+    $("#inbox").hidden = tab !== "inbox"; $("#board").hidden = tab !== "board";
+    $("#tab-inbox").classList.toggle("on", tab === "inbox"); $("#tab-board").classList.toggle("on", tab === "board");
+    document.body.classList.toggle("on-board", tab === "board");
+  }
+  function render() { renderInbox(); renderBoard(); renderChrome(); }
+  function showApp() {
+    markUnread(); render();
+    $("#lock").hidden = true; $("#app").hidden = false; window.scrollTo(0, 0);
+  }
+
+  // ---------- events ----------
+  $("#inbox").addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (chip) { filter = chip.dataset.f; renderInbox(); return; }
+    const m = e.target.closest(".mail");
+    if (m) { m.classList.toggle("open"); if (m.classList.contains("unread")) { m.classList.replace("unread", "read"); unread.delete(m.dataset.id); renderChrome(); } }
+  });
+  const setTab = (t) => { tab = t; LS.set("ferrox.tab", t); renderChrome(); window.scrollTo(0, 0); };
+  $("#tab-inbox").addEventListener("click", () => setTab("inbox"));
+  $("#tab-board").addEventListener("click", () => setTab("board"));
+  $("#lockbtn").addEventListener("click", () => { LS.del("ferrox.k"); showLock("locked. enter your pin"); });
+  async function refresh(silent) {
+    const btn = $("#refresh"); btn.classList.add("spin");
+    try {
+      const nb = await fetchBlob();
+      if (nb.salt !== blob.salt) { blob = nb; LS.del("ferrox.k"); showLock("the pin changed. enter the new one"); return; }
+      blob = nb; data = await open(key); markUnread(); render();
+    } catch (e) { if (!silent) $("#sub").textContent = "couldn't refresh (offline?)"; }
+    finally { btn.classList.remove("spin"); }
+  }
+  $("#refresh").addEventListener("click", () => refresh(false));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && key && Date.now() - lastFetch > 60000) refresh(true);
+  });
+
+  // ---------- start ----------
+  (async () => {
+    buildPad(); drawDots();
+    if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("#tip").hidden = true;
+    if (!window.crypto || !crypto.subtle) { hint("this browser can't unlock the page (needs https).", true); return; }
+    try { blob = await fetchBlob(); } catch (e) { hint("can't reach the updates file. check your connection.", true); return; }
+    drawDots();
+    const k = await remembered();
+    if (k) {
+      try { data = await open(k); key = k; showApp(); return; } catch (e) { LS.del("ferrox.k"); }
+    }
+    showLock();
+  })();
+})();
+</script>
+</body>
+</html>
