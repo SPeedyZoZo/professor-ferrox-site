@@ -5,7 +5,7 @@
   --ash: #8c8f96;
   --bone: #ece7df;
   --sand: #cbb89d;
-  --copper: #c46a3a;
+  --electric: #2f9bff;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -30,7 +30,7 @@ p, li { color: var(--bone); }
   padding: 20px 22px;
   margin: 28px 0;
 }
-a { color: var(--copper); text-underline-offset: 3px; }
+a { color: var(--electric); text-underline-offset: 3px; }
 a:hover { color: var(--sand); }
 nav { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 8px; }
 .mark { width: 112px; height: auto; display: block; }
