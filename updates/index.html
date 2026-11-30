@@ -65,7 +65,7 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   main { max-width: 680px; margin: 0 auto; padding: 14px 16px calc(96px + var(--sb)); }
   body.on-board main { max-width: 1240px; }
-  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: 1fr 1fr;
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr);
     background: rgba(17,18,20,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border-top: 1px solid var(--slate); padding: 6px 12px calc(6px + var(--sb)); }
   nav.tabs button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; color: var(--ash);
@@ -201,7 +201,7 @@
   .linkbtn { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; margin-top: 4px; padding: 12px 14px;
     border-radius: 14px; border: 2px solid var(--copper); background: var(--copper-tint); font-weight: 800; }
   .linkbtn span { flex: 1; } .linkbtn small { display: block; color: var(--ash); font-size: 12px; font-weight: 800; }
-  .toast { position: fixed; left: 50%; bottom: calc(86px + var(--sb)); z-index: 30; transform: translate(-50%, 20px); opacity: 0;
+  .toast { position: fixed; left: 50%; bottom: calc(86px + var(--sb)); z-index: 50; transform: translate(-50%, 20px); opacity: 0;
     pointer-events: none; transition: .2s; background: var(--bone); color: var(--ink); font-weight: 800; border-radius: 999px; padding: 8px 16px;
     max-width: calc(100% - 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
@@ -213,6 +213,89 @@
     .sheet.on { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; }
     .sheet .grab { display: none; } .sheet .sh { padding-top: 16px; }
   }
+
+  /* ---------- attachments ---------- */
+  .fstrip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 10px 0 0; padding-bottom: 2px; }
+  .fstrip::-webkit-scrollbar { display: none; }
+  .ft { flex: none; position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 10px; overflow: hidden;
+    background: var(--ink); border: 1px solid var(--slate); color: var(--sand); cursor: pointer; text-decoration: none; outline: none; }
+  .ft:active, .ft:focus-visible { border-color: var(--copper); }
+  .ft img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .2s; }
+  .ft img.ok, .gt img.ok { opacity: 1; }
+  .ft.wide { width: auto; max-width: 200px; display: flex; align-items: center; gap: 9px; padding: 0 12px 0 10px; text-align: left; }
+  .ft.wide svg { flex: none; }
+  .ft .fn, .ft .fs { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+  .ft .fn { font-size: 13px; font-weight: 800; line-height: 1.25; color: var(--bone); }
+  .ft .fs, .fr .fs { font-size: 11px; font-weight: 800; color: var(--ash); }
+  .ft.dim { opacity: .55; }
+  .big .ft { width: 88px; height: 88px; } .big .ft.wide { width: auto; height: 64px; }
+  .clip { display: inline-flex; align-items: center; gap: 2px; margin-right: 6px; vertical-align: -2px; }
+  .mail { cursor: pointer; outline: none; }
+  .mail:focus-visible { background: #202126; }
+  .chk .tx .fstrip { margin-top: 8px; }
+  #files .day { display: flex; justify-content: space-between; }
+  #files .day .cnt { color: var(--ash); }
+  .fgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; }
+  @media (min-width: 560px) { .fgrid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
+  .gt { display: block; text-align: left; min-width: 0; }
+  .gt .im { display: block; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--graphite); border: 1px solid var(--slate); }
+  .gt:active .im, .gt:focus-visible .im { border-color: var(--copper); }
+  .gt img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .2s; }
+  .gt .cap { display: block; font-size: 12px; font-weight: 800; color: var(--ash); margin: 4px 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .flist { background: var(--graphite); border: 1px solid var(--slate); border-radius: 16px; overflow: hidden; margin-top: 10px; }
+  .fr { display: grid; grid-template-columns: 40px 1fr 18px; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 11px 14px; }
+  .fr + .fr { border-top: 1px solid var(--slate); }
+  .fr:active { background: #202126; }
+  .fr .ic { width: 40px; height: 40px; border-radius: 10px; background: var(--ink); border: 1px solid var(--slate); display: grid; place-items: center; color: var(--sand); }
+  .fr .fn { display: block; font-weight: 800; overflow-wrap: anywhere; line-height: 1.3; }
+  .fr .fs { display: block; font-size: 12px; }
+
+  /* ---------- viewer ---------- */
+  .viewer { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: #0a0a0b; }
+  .vw-top, .vw-bot { flex: none; display: flex; align-items: center; gap: 10px; background: rgba(17,18,20,.97); }
+  .vw-top { padding: calc(10px + var(--st)) 12px 10px 16px; border-bottom: 1px solid var(--slate); }
+  .vw-top .t { flex: 1; min-width: 0; }
+  #vw-name { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vw-sub { color: var(--ash); font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vw-stage { flex: 1; min-height: 0; overflow: auto; position: relative; touch-action: pan-x pan-y; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch; }
+  .vw-img { display: block; max-width: none; visibility: hidden; user-select: none; -webkit-user-select: none; }
+  .vw-stage.k-image { cursor: zoom-in; }
+  .vw-stage video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .vw-center { min-height: 100%; display: grid; place-items: center; padding: 24px 16px; text-align: center; color: var(--ash); font-weight: 800; }
+  .vw-center .spin svg { animation: spin .8s linear infinite; margin-bottom: 6px; }
+  .vw-card { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(340px, 100%); background: var(--graphite);
+    border: 1px solid var(--slate); border-radius: 18px; padding: 24px 18px; color: var(--bone); }
+  .vw-card .nm { font-weight: 800; overflow-wrap: anywhere; } .vw-card .fs { color: var(--ash); font-size: 13px; margin-top: -6px; }
+  .vw-card audio { width: 100%; margin-top: 4px; }
+  .vw-btn { display: block; width: 100%; padding: 12px; border-radius: 12px; background: var(--copper); color: var(--ink); font-weight: 900;
+    text-decoration: none; margin-top: 4px; }
+  .vw-btn.ghost { background: none; border: 2px solid var(--slate); color: var(--bone); }
+  .vw-bot { justify-content: space-between; padding: 8px 12px calc(8px + var(--sb)); border-top: 1px solid var(--slate); }
+  .vw-bot .c { color: var(--ash); font-weight: 800; font-size: 13px; }
+  .vw-nb { display: flex; align-items: center; gap: 4px; padding: 8px 12px; border-radius: 12px; font-weight: 800; color: var(--bone);
+    background: var(--graphite); border: 1px solid var(--slate); }
+  .vw-nb:disabled { opacity: .35; cursor: default; }
+  .vw-doc { max-width: 760px; margin: 0 auto; padding: 18px 16px calc(40px + var(--sb)); }
+  .md { font-size: 15px; line-height: 1.6; color: var(--bone); overflow-wrap: anywhere; }
+  .md h1, .md h2, .md h3, .md h4 { font-family: "Fredoka", "Nunito", sans-serif; font-weight: 600; line-height: 1.2; margin: 1.3em 0 .5em; }
+  .md h1 { font-size: 24px; margin-top: 0; } .md h2 { font-size: 20px; } .md h3 { font-size: 17px; } .md h4 { font-size: 15px; }
+  .md p, .md ul, .md ol, .md pre, .md blockquote { margin: 0 0 .9em; }
+  .md ul, .md ol { padding-left: 1.3em; } .md li + li { margin-top: .25em; }
+  .md a { color: var(--copper); } .md strong, .md b { font-weight: 900; }
+  .md code { font: 600 13px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; background: var(--graphite); border: 1px solid var(--slate);
+    border-radius: 5px; padding: 0 4px; }
+  .md pre { background: var(--graphite); border: 1px solid var(--slate); border-radius: 10px; padding: 10px 12px; overflow-x: auto;
+    white-space: pre; overflow-wrap: normal; font: 600 13px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  .md pre code { background: none; border: 0; padding: 0; }
+  .md blockquote { border-left: 3px solid var(--copper); padding: 2px 0 2px 12px; color: #d9d4cc; }
+  .md hr { border: 0; border-top: 1px solid var(--slate); margin: 1.4em 0; }
+  .md .tbl { overflow-x: auto; margin: 0 -16px .9em; padding: 0 16px; }
+  .md table { border-collapse: collapse; font-size: 13px; line-height: 1.4; }
+  .md th, .md td { border: 1px solid var(--slate); padding: 6px 8px; vertical-align: top; text-align: left; overflow-wrap: normal; }
+  .md th { background: var(--graphite); font-weight: 900; white-space: nowrap; }
+  .md td.w { min-width: 15em; }
+  .md .meta { color: var(--ash); font-size: 13px; font-weight: 800; }
 </style>
 </head>
 <body>
@@ -239,10 +322,12 @@
   <main>
     <section id="inbox"></section>
     <section id="board" hidden></section>
+    <section id="files" hidden></section>
   </main>
   <nav class="tabs">
     <button id="tab-inbox" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/></svg>inbox<span class="badge" id="b-inbox" hidden></span></button>
     <button id="tab-board"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="11" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg>board<span class="badge" id="b-board" hidden></span></button>
+    <button id="tab-files"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.2-8.2a3.3 3.3 0 0 1 4.7 4.7l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4l7.5-7.5"/></svg>files</button>
   </nav>
   <div class="scrim" id="scrim" hidden></div>
   <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
@@ -252,6 +337,19 @@
       <button class="icon-btn" id="sheet-close" aria-label="close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
     </div>
     <div class="scroll" id="sheet-body"></div>
+  </section>
+  <section class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vw-name" hidden>
+    <div class="vw-top">
+      <div class="t"><div id="vw-name"></div><div class="vw-sub" id="vw-sub"></div></div>
+      <button class="icon-btn" id="vw-save" aria-label="save or share"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button>
+      <button class="icon-btn" id="vw-close" aria-label="close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+    </div>
+    <div class="vw-stage" id="vw-stage"></div>
+    <div class="vw-bot" id="vw-bot">
+      <button class="vw-nb" id="vw-prev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5.5L8.5 12l6.5 6.5"/></svg>prev</button>
+      <span class="c" id="vw-count"></span>
+      <button class="vw-nb" id="vw-next">next<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></button>
+    </div>
   </section>
   <div class="toast" id="toast"></div>
 </div>
@@ -270,7 +368,7 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   let blob = null, data = null, key = null, entered = "", busy = false, lastFetch = 0, unread = new Set();
-  let filter = "all", tab = LS.get("ferrox.tab") === "board" ? "board" : "inbox", sheetKey = null;
+  let filter = "all", tab = ["board", "files"].includes(LS.get("ferrox.tab")) ? LS.get("ferrox.tab") : "inbox", sheetKey = null;
   const PINLEN = () => (blob && blob.pinlen) || 4;
 
   // ---------- your ticks (saved on this device only) ----------
@@ -284,11 +382,78 @@
   const inline = (s) => esc(s).replace(/`([^`]+)`/g, (_, c) =>
     `<button type="button" class="copy" data-copy="${c}">${c}${ICON.copy}</button>`);
   function normalize(d) {
-    (d.needs_you || []).forEach((a, i) => { a.id = a.id || "n" + i; a.title = a.title || a.text; a.steps = a.steps || []; });
-    (d.done_actions || []).forEach((a, i) => { a.id = a.id || "d" + i; a.title = a.title || a.text; a.steps = a.steps || []; });
-    (d.phases || []).forEach((p) => { p.items = p.items || []; p.related = p.related || []; });
+    const act = (a, id) => { a.id = a.id || id; a.title = a.title || a.text; a.files = a.files || []; a.steps = a.steps || [];
+      a.steps.forEach((s) => { s.files = s.files || []; }); };
+    (d.needs_you || []).forEach((a, i) => act(a, "n" + i));
+    (d.done_actions || []).forEach((a, i) => act(a, "d" + i));
+    (d.phases || []).forEach((p) => { p.items = p.items || []; p.related = p.related || []; p.items.forEach((it) => { it.files = it.files || []; }); });
+    (d.updates || []).forEach((u) => { u.files = u.files || []; });
+    d.files = d.files || {}; d.file_groups = d.file_groups || [];
     return d;
   }
+
+  // ---------- attachments: encrypted files in f/<id>.bin (12-byte iv + ciphertext), decrypted here ----------
+  const fmeta = (id) => (data && data.files && data.files[id]) || null;
+  const fsize = (b) => b == null ? "" : b < 1024 ? b + " B" : b < 1048576 ? Math.round(b / 1024) + " KB" : (b / 1048576).toFixed(1) + " MB";
+  const fext = (n) => { const m = /\.([a-z0-9]+)$/i.exec(n || ""); return m ? m[1].toLowerCase() : ""; };
+  const KLABEL = { image: "image", video: "video", audio: "audio", doc: "document", pdf: "pdf", file: "file", missing: "not found", toobig: "too big to attach" };
+  const fileCache = new Map(), ready = new Map();  // "url:<id>" / "text:<id>" -> promise / value
+  async function fetchFile(id) {
+    const r = await fetch("f/" + encodeURIComponent(id) + ".bin");
+    if (!r.ok) throw new Error("http " + r.status);
+    const b = new Uint8Array(await r.arrayBuffer());
+    return crypto.subtle.decrypt({ name: "AES-GCM", iv: b.subarray(0, 12) }, key, b.subarray(12));
+  }
+  function loadFile(id, as, mime) {
+    const k = as + ":" + id;
+    if (!fileCache.has(k)) {
+      const p = fetchFile(id).then((pt) => {
+        const v = as === "text" ? new TextDecoder().decode(pt) : URL.createObjectURL(new Blob([pt], { type: mime || "application/octet-stream" }));
+        ready.set(k, v); return v;
+      });
+      fileCache.set(k, p); p.catch(() => fileCache.delete(k));
+    }
+    return fileCache.get(k);
+  }
+  function dropFiles() {
+    ready.forEach((v, k) => { if (k.startsWith("url:")) URL.revokeObjectURL(v); });
+    ready.clear(); fileCache.clear();
+  }
+  const thumbObs = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { thumbObs.unobserve(e.target); loadThumb(e.target); }
+  }), { rootMargin: "300px" }) : null;
+  function loadThumb(img) {
+    loadFile(img.dataset.t, "url", img.dataset.m).then((u) => { img.src = u; img.classList.add("ok"); }, () => {});
+  }
+  function hydrate(root) {  // thumbnails load as they scroll into view; ones already decrypted show straight away
+    root.querySelectorAll("img[data-t]:not([src])").forEach((img) => {
+      const u = ready.get("url:" + img.dataset.t);
+      if (u) { img.src = u; img.classList.add("ok"); } else if (thumbObs) thumbObs.observe(img); else loadThumb(img);
+    });
+  }
+  function kicon(f, c) {
+    const e = fext(f.name), k = f.kind;
+    const page = '<path d="M14 3.5H7A2.5 2.5 0 0 0 4.5 6v12A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5V9z"/>';
+    const p = k === "image" ? '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8.5 8.5"/>'
+      : k === "video" ? '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.6-2.8z"/>'
+      : k === "audio" ? '<path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>'
+      : e === "csv" ? '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/>'
+      : k === "missing" || k === "toobig" ? page + '<path d="M10 12l4 4M14 12l-4 4"/>'
+      : page + '<path d="M14 3.5V9h5.5M8.5 13h7M8.5 16.5h5"/>';
+    return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c || "currentColor"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  }
+  // a small tile inside a message, step or phase item. spans, not buttons: some of them sit inside other tappable rows
+  function tile(id) {
+    const f = fmeta(id); if (!f) return "";
+    const n = esc(f.name);
+    if (f.kind === "image") return `<span class="ft" role="button" tabindex="0" data-file="${esc(id)}" aria-label="${n}" title="${n}"><img data-t="${esc(f.thumb)}" data-m="${esc(f.tmime)}" alt=""></span>`;
+    const bad = f.kind === "missing" || f.kind === "toobig";
+    return `<span class="ft wide ${bad ? "dim" : ""}" role="button" tabindex="0" data-file="${esc(id)}" title="${n}">${kicon(f)}<span><span class="fn">${n}</span><span class="fs">${esc(bad ? KLABEL[f.kind] : fsize(f.size))}</span></span></span>`;
+  }
+  const strip = (ids, cls) => (ids && ids.length) ? `<span class="fstrip ${cls || ""}" data-files="${esc(ids.join(","))}">${ids.map(tile).join("")}</span>` : "";
+  const nFiles = (n) => n ? n + (n === 1 ? " file" : " files") : "";
+  const actionFiles = (a) => (a.files || []).concat(...(a.steps || []).map((s) => s.files || []));
+  const groupOf = (key) => (data.file_groups || []).find((g) => g.key === key);
 
   // ---------- data + crypto ----------
   async function fetchBlob() {
@@ -358,7 +523,9 @@
     } finally { busy = false; entered = ""; drawDots(); }
   }
   function showLock(msg) {
+    if (VW.open) closeViewer();
     if (sheetKey) closeSheet();
+    dropFiles();
     key = null; data = null; entered = "";
     $("#app").hidden = true; $("#lock").hidden = false;
     hint(msg || "enter your pin"); drawDots();
@@ -394,6 +561,8 @@
     tick: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111214" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
     chev: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>`,
     copy: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></svg>`,
+    clip: (c, s) => `<svg width="${s || 13}" height="${s || 13}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.2-8.2a3.3 3.3 0 0 1 4.7 4.7l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4l7.5-7.5"/></svg>`,
+    spin: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>`,
   };
   const KIND = {
     progress: { label: "progress", icon: "mark", c: "#c46a3a" },
@@ -442,15 +611,17 @@
       const dl = dayLabel(u.ts);
       if (dl !== day) { h += (day ? "</div>" : "") + `<div class="day">${dl}</div><div class="group">`; day = dl; }
       const k = KIND[u.kind] || KIND.progress, latest = u.id === latestId;
-      h += `<button class="mail ${latest ? "latest open" : ""} ${unread.has(u.id) ? "unread" : "read"}" data-id="${esc(u.id)}">
+      const nf = u.files.length;
+      h += `<div class="mail ${latest ? "latest open" : ""} ${unread.has(u.id) ? "unread" : "read"}" role="button" tabindex="0" data-id="${esc(u.id)}">
         <span class="av" style="border-color:${k.c}">${ICON[k.icon](k.c)}</span>
-        <span><span class="from"><span class="k" style="color:${k.c}">${k.label}</span><span>${u.approx ? esc(shortDate(u.ts)) : esc(hhmm(u.ts))}</span></span>
+        <span><span class="from"><span class="k" style="color:${k.c}">${k.label}</span><span>${nf ? `<span class="clip" title="${nFiles(nf)}">${ICON.clip("#8c8f96")}${nf}</span>` : ""}${u.approx ? esc(shortDate(u.ts)) : esc(hhmm(u.ts))}</span></span>
         <span class="subj" style="display:block">${latest ? '<span class="tag-latest">latest</span>' : ""}${esc(u.title)}</span>
         ${u.snippet ? `<span class="snip">${esc(u.snippet)}</span>` : ""}
-        ${u.body ? `<span class="body">${esc(u.body)}</span>` : ""}</span></button>`;
+        ${u.body ? `<span class="body">${esc(u.body)}</span>` : ""}${strip(u.files)}</span></div>`;
     });
     if (day) h += "</div>";
     $("#inbox").innerHTML = h;
+    hydrate($("#inbox"));
   }
   function renderBoard() {
     const ph = data.phases || [];
@@ -465,11 +636,12 @@
     const actionCard = (a, open) => {
       const [d, n] = stepCount(a);
       const when = open ? (a.since ? "since " + shortDate(a.since) : "") : (a.done ? "done " + shortDate(a.done) : "done");
-      return card("a:" + a.id, a.title, [when, n ? `${d} of ${n} steps` : ""].filter(Boolean).join(" · "), open ? mini(d, n) : "");
+      const nf = new Set(actionFiles(a)).size;
+      return card("a:" + a.id, a.title, [when, n ? `${d} of ${n} steps` : "", nFiles(nf)].filter(Boolean).join(" · "), open ? mini(d, n) : "");
     };
     const phaseCard = (p, m, withBar) => {
-      const d = p.items.filter((i) => i.done).length, n = p.items.length;
-      return card("p:" + p.num, `phase ${p.num}: ${p.name}`, [m, withBar && n ? `${d} of ${n} done` : ""].filter(Boolean).join(" · "),
+      const d = p.items.filter((i) => i.done).length, n = p.items.length, g = groupOf("p" + p.num);
+      return card("p:" + p.num, `phase ${p.num}: ${p.name}`, [m, withBar && n ? `${d} of ${n} done` : "", nFiles(g ? g.files.length : 0)].filter(Boolean).join(" · "),
         withBar ? mini(d, n) : (!p.signed && p.goal ? `<span class="g">${esc(p.goal)}</span>` : ""));
     };
     let h = `<div class="progress"><div class="row">${cur ? `phase ${cur.num}: ${esc(cur.name)}` : "all phases signed off"}<span>${signed.length} of ${ph.length} signed off</span></div><div class="bar"><i style="width:${all}%"></i></div></div>`;
@@ -483,6 +655,21 @@
     h += `</div><div class="swipe">swipe for more columns →</div>`;
     $("#board").innerHTML = h;
   }
+  function renderFiles() {
+    const gs = data.file_groups || [];
+    let h = gs.length ? "" : `<div class="empty">no files yet. anything i attach to an update shows up here too.</div>`;
+    gs.forEach((g) => {
+      const ids = g.files.filter(fmeta), imgs = ids.filter((id) => fmeta(id).kind === "image"), rest = ids.filter((id) => fmeta(id).kind !== "image");
+      h += `<section class="fgroup" id="g-${esc(g.key)}" data-files="${esc(imgs.concat(rest).join(","))}"><div class="day"><span>${esc(g.title)}</span><span class="cnt">${nFiles(ids.length)}</span></div>`;
+      if (imgs.length) h += `<div class="fgrid">` + imgs.map((id) => { const f = fmeta(id);
+        return `<button class="gt" data-file="${esc(id)}" aria-label="${esc(f.name)}"><span class="im"><img data-t="${esc(f.thumb)}" data-m="${esc(f.tmime)}" alt=""></span><span class="cap">${esc(f.name)}</span></button>`; }).join("") + `</div>`;
+      if (rest.length) h += `<div class="flist">` + rest.map((id) => { const f = fmeta(id);
+        return `<button class="fr" data-file="${esc(id)}"><span class="ic">${kicon(f)}</span><span><span class="fn">${esc(f.name)}</span><span class="fs">${esc([KLABEL[f.kind], fsize(f.size)].filter(Boolean).join(" · "))}</span></span><span class="chev">${ICON.chev}</span></button>`; }).join("") + `</div>`;
+      h += `</section>`;
+    });
+    $("#files").innerHTML = h;
+    hydrate($("#files"));
+  }
   function renderChrome() {
     $("#title").textContent = tab;
     const ups = data.updates || [];
@@ -490,11 +677,10 @@
     const bi = $("#b-inbox"), bb = $("#b-board"), nu = (data.needs_you || []).length;
     bi.hidden = !unread.size; bi.textContent = unread.size;
     bb.hidden = !nu; bb.textContent = nu;
-    $("#inbox").hidden = tab !== "inbox"; $("#board").hidden = tab !== "board";
-    $("#tab-inbox").classList.toggle("on", tab === "inbox"); $("#tab-board").classList.toggle("on", tab === "board");
+    ["inbox", "board", "files"].forEach((t) => { $("#" + t).hidden = tab !== t; $("#tab-" + t).classList.toggle("on", tab === t); });
     document.body.classList.toggle("on-board", tab === "board");
   }
-  function render() { renderInbox(); renderBoard(); renderChrome(); if (sheetKey) fillSheet(sheetKey); }
+  function render() { renderInbox(); renderBoard(); renderFiles(); renderChrome(); if (sheetKey) fillSheet(sheetKey); }
   function showApp() {
     normalize(data); markUnread(); render();
     $("#lock").hidden = true; $("#app").hidden = false; window.scrollTo(0, 0);
@@ -512,7 +698,7 @@
     }
     return null;
   }
-  const checkRow = (s, on, locked, label) => `<div class="chk ${on ? "on" : ""} ${locked ? "locked" : ""}" role="checkbox" aria-checked="${on}" tabindex="0" data-step="${esc(s.id || "")}"><span class="box">${ICON.tick}</span><span class="tx">${inline(s.text)}${label ? `<span class="by">${label}</span>` : ""}</span></div>`;
+  const checkRow = (s, on, locked, label) => `<div class="chk ${on ? "on" : ""} ${locked ? "locked" : ""}" role="checkbox" aria-checked="${on}" tabindex="0" data-step="${esc(s.id || "")}"><span class="box">${ICON.tick}</span><span class="tx">${inline(s.text)}${label ? `<span class="by">${label}</span>` : ""}${strip(s.files)}</span></div>`;
   function actionSheet(f) {
     const a = f.item, [d, n] = stepCount(a);
     const head = { kicker: f.open ? "needs you" : "done", colour: f.open ? "#c46a3a" : "#7d8a5a", title: a.title };
@@ -522,6 +708,7 @@
     if (n) h += `<span class="pill">${d} of ${n} steps</span>`;
     h += `</div>`;
     if (a.detail) h += `<p class="lead">${inline(a.detail)}</p>`;
+    if (a.files.length) h += `<div class="sec"><span>attached</span><span class="cnt">${nFiles(a.files.length)}</span></div>${strip(a.files, "big")}`;
     if (n) {
       h += `<div class="sec"><span>${f.open ? "your steps" : "steps"}</span><span class="cnt">${d} of ${n}</span></div><div class="bar"><i style="width:${pct(d, n)}%"></i></div>`;
       h += `<div class="checks${f.open ? "" : " ro"}">` + a.steps.map((s) => checkRow(s, stepDone(s), s.done && f.open, s.done && f.open ? "done (seen by ferrox)" : "")).join("") + `</div>`;
@@ -559,6 +746,8 @@
       h += `<div class="checks ro">` + items.map((i) => checkRow(i, i.done, false, "")).join("") + `</div>`;
     }
     if (p.signoff) h += `<div class="sec"><span>for sign-off</span></div><p class="lead" style="font-size:15px">${inline(p.signoff)}</p>`;
+    const g = groupOf("p" + p.num);
+    if (g && g.files.length) h += `<div class="sec"><span>files</span></div><button class="linkbtn" style="border-color:var(--slate);background:var(--ink)" data-g="${esc(g.key)}">${ICON.clip("#cbb89d", 20)}<span>all files from this phase<small>${nFiles(g.files.length)}, in the files tab</small></span><span class="chev">${ICON.chev}</span></button>`;
     const ups = (data.updates || []), rel = p.related.map((id) => ups.find((u) => u.id === id)).filter(Boolean);
     if (rel.length) {
       h += `<div class="sec"><span>updates during this phase</span><span class="cnt">${rel.length}</span></div><div class="rel">` +
@@ -574,6 +763,7 @@
     $("#sheet-title").textContent = head.title;
     const sc = $("#sheet-body"), top = sheetKey === k ? sc.scrollTop : 0;
     sc.innerHTML = body; sc.scrollTop = top;
+    hydrate(sc);
     return true;
   }
   function openSheet(k) {
@@ -595,9 +785,14 @@
     setTimeout(() => { if (!sheetKey) { $("#scrim").hidden = true; $("#sheet").hidden = true; } }, 280);
   }
   function closeSheet() { hideSheet(); if (history.state && history.state.sheet) history.back(); }
-  window.addEventListener("popstate", () => { if (sheetKey) hideSheet(); });
+  // the phone's back button closes the viewer first, then the sheet under it
+  window.addEventListener("popstate", (e) => {
+    const st = e.state || {};
+    if (VW.open && !st.viewer) hideViewer();
+    if (sheetKey && !st.sheet) hideSheet();
+  });
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  if (history.state && history.state.sheet) history.replaceState(null, "");  // reloaded with a sheet open: start clean
+  if (history.state && (history.state.sheet || history.state.viewer)) history.replaceState(null, "");  // reloaded with a sheet open: start clean
 
   function toggleStep(id) {
     if (ticks[id]) delete ticks[id]; else ticks[id] = Date.now();
@@ -625,11 +820,191 @@
     if (m.classList.contains("unread")) { m.classList.replace("unread", "read"); unread.delete(id); renderChrome(); }
     setTimeout(() => m.scrollIntoView({ block: "center", behavior: "smooth" }), 30);
   }
+  function gotoGroup(key) {
+    closeSheet();
+    tab = "files"; LS.set("ferrox.tab", "files"); renderChrome();
+    const g = document.getElementById("g-" + key);
+    if (g) setTimeout(() => g.scrollIntoView({ block: "start", behavior: "smooth" }), 30);
+  }
+
+  // ---------- viewer: full screen, inside the app ----------
+  const VW = { open: false, list: [], i: 0, tok: 0, z: null, file: null };
+  function openViewer(list, i) {
+    VW.list = list; VW.i = i;
+    if (!VW.open) {
+      VW.open = true;
+      history.pushState(Object.assign({}, history.state || {}, { viewer: 1 }), "");
+      $("#viewer").hidden = false; document.body.classList.add("noscroll");
+      $("#vw-close").focus({ preventScroll: true });
+    }
+    showFile();
+  }
+  function hideViewer() {
+    if (!VW.open) return;
+    VW.open = false; VW.tok++; VW.z = null; VW.file = null;
+    $("#vw-stage").innerHTML = "";  // also stops any video or audio
+    $("#viewer").hidden = true;
+    if (!sheetKey) document.body.classList.remove("noscroll");
+  }
+  function closeViewer() { hideViewer(); if (history.state && history.state.viewer) history.back(); }
+  function navViewer(d) { const j = VW.i + d; if (j < 0 || j >= VW.list.length) return; VW.i = j; showFile(); }
+  async function showFile() {
+    const id = VW.list[VW.i], f = fmeta(id) || { name: "?", kind: "missing" }, tok = ++VW.tok, n = VW.list.length;
+    const bad = f.kind === "missing" || f.kind === "toobig";
+    $("#vw-name").textContent = f.name;
+    $("#vw-sub").textContent = [KLABEL[f.kind] || f.kind, f.w ? f.w + " × " + f.h : "", bad ? "" : fsize(f.size)].filter(Boolean).join(" · ");
+    $("#vw-bot").hidden = n < 2; $("#vw-count").textContent = `${VW.i + 1} of ${n}`;
+    $("#vw-prev").disabled = VW.i === 0; $("#vw-next").disabled = VW.i === n - 1;
+    $("#vw-save").hidden = bad || f.kind === "doc";
+    const st = $("#vw-stage"); VW.z = null; VW.file = null;
+    st.className = "vw-stage k-" + f.kind; st.scrollTop = 0; st.scrollLeft = 0;
+    if (bad) {
+      st.innerHTML = `<div class="vw-center"><div class="vw-card">${kicon(f, "#8c8f96")}<div class="nm">${esc(f.name)}</div><div>${f.kind === "missing" ? "this file wasn't found when the page was last published." : "this file is too big to put on the page."}</div></div></div>`;
+      return;
+    }
+    st.innerHTML = `<div class="vw-center"><div><div class="spin">${ICON.spin}</div>opening…</div></div>`;
+    try {
+      if (f.kind === "doc") {
+        const h = await loadFile(id, "text");
+        if (tok !== VW.tok) return;
+        st.innerHTML = `<div class="vw-doc">${h}</div>`;  // made safe on the pc (allow-listed tags only)
+        return;
+      }
+      const u = await loadFile(id, "url", f.mime);
+      if (tok !== VW.tok) return;
+      fetch(u).then((r) => r.blob()).then((b) => {  // ready for save/share, which must start straight from the tap
+        if (tok !== VW.tok) return;
+        const nm = f.mime === "image/webp" && fext(f.name) !== "webp" ? f.name.replace(/\.[^.]+$/, "") + ".webp" : f.name;
+        try { VW.file = new File([b], nm, { type: f.mime }); } catch (e) { VW.file = null; }
+        VW.url = u; VW.name = nm;
+      }).catch(() => {});
+      if (f.kind === "image") {
+        st.innerHTML = `<img class="vw-img" alt="${esc(f.name)}" draggable="false">`;
+        const img = st.firstChild;
+        img.onload = () => { if (tok === VW.tok) { VW.z = { nw: img.naturalWidth, nh: img.naturalHeight }; fitImg(true); } };
+        img.src = u;
+      } else if (f.kind === "video") {
+        st.innerHTML = `<video controls playsinline preload="metadata"></video>`; st.firstChild.src = u;
+      } else if (f.kind === "audio") {
+        st.innerHTML = `<div class="vw-center"><div class="vw-card">${kicon(f, "#cbb89d")}<div class="nm">${esc(f.name)}</div><audio controls preload="metadata"></audio></div></div>`;
+        st.querySelector("audio").src = u;
+      } else {
+        st.innerHTML = `<div class="vw-center"><div class="vw-card">${kicon(f, "#cbb89d")}<div class="nm">${esc(f.name)}</div><div class="fs">${esc(fsize(f.size))}</div>` +
+          (f.kind === "pdf" ? `<a class="vw-btn" href="${u}" target="_blank" rel="noopener">open the pdf</a>` : "") +
+          `<button class="vw-btn ghost" data-save>save to this phone</button></div></div>`;
+      }
+    } catch (e) {
+      if (tok !== VW.tok) return;
+      st.innerHTML = `<div class="vw-center"><div class="vw-card"><div>couldn't open this file. check your connection.</div><button class="vw-btn" data-retry>try again</button></div></div>`;
+    }
+  }
+  // images: fit to the screen (very tall ones fit the width and scroll), pinch or double-tap to zoom, drag to pan
+  function fitImg(reset) {
+    const z = VW.z, st = $("#vw-stage"); if (!z) return;
+    const sw = st.clientWidth, sh = st.clientHeight, contain = Math.min(sw / z.nw, sh / z.nh), wide = sw / z.nw;
+    const tall = z.nh / z.nw > 2 && z.nw * contain < sw * 0.6;
+    const rel = reset || !z.base ? 1 : z.scale / z.base;
+    z.base = Math.min(tall ? wide : contain, 1);
+    z.min = Math.min(contain, z.base); z.max = Math.max(z.base * 5, 2);
+    z.scale = Math.min(z.max, Math.max(z.min, z.base * rel));
+    layoutImg();
+    if (reset) { st.scrollTop = 0; st.scrollLeft = 0; }
+  }
+  function layoutImg() {
+    const z = VW.z, st = $("#vw-stage"), img = st.querySelector(".vw-img"); if (!z || !img) return;
+    z.w = z.nw * z.scale; z.h = z.nh * z.scale;
+    z.ml = Math.max(0, (st.clientWidth - z.w) / 2); z.mt = Math.max(0, (st.clientHeight - z.h) / 2);
+    img.style.width = z.w + "px"; img.style.height = z.h + "px"; img.style.margin = `${z.mt}px 0 0 ${z.ml}px`; img.style.visibility = "visible";
+    st.style.cursor = z.scale > z.base * 1.02 ? "zoom-out" : "zoom-in";
+  }
+  function zoomAt(s, cx, cy) {
+    const z = VW.z, st = $("#vw-stage"); if (!z) return;
+    s = Math.min(z.max, Math.max(z.min, s));
+    const r = st.getBoundingClientRect(), px = cx - r.left, py = cy - r.top;
+    const fx = (st.scrollLeft + px - z.ml) / z.w, fy = (st.scrollTop + py - z.mt) / z.h;
+    z.scale = s; layoutImg();
+    st.scrollLeft = fx * z.w + z.ml - px; st.scrollTop = fy * z.h + z.mt - py;
+  }
+  const zoomed = () => VW.z && VW.z.scale > VW.z.base * 1.02;
+  const toggleZoom = (cx, cy) => { if (VW.z) zoomAt(zoomed() ? VW.z.base : VW.z.base * 2.5, cx, cy); };
+  (() => {
+    const st = $("#vw-stage"); let pinch = null, sw = null, lastTap = { t: 0, x: 0, y: 0 }, lastTouch = 0;
+    const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    st.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2 && VW.z) { pinch = { d: dist(e.touches), s: VW.z.scale }; sw = null; }
+      else if (e.touches.length === 1 && !pinch) sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), sl: st.scrollLeft };
+      else sw = null;
+    }, { passive: true });
+    st.addEventListener("touchmove", (e) => {
+      if (!pinch || e.touches.length !== 2) return;
+      e.preventDefault();
+      const t = e.touches;
+      zoomAt(pinch.s * dist(t) / pinch.d, (t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2);
+    }, { passive: false });
+    st.addEventListener("touchend", (e) => {
+      lastTouch = Date.now();
+      if (pinch) { if (!e.touches.length) pinch = null; return; }
+      if (!sw || e.touches.length) return;
+      const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y, dt = Date.now() - sw.t;
+      const k = (fmeta(VW.list[VW.i]) || {}).kind;
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && dt < 300 && VW.z) {
+        if (Date.now() - lastTap.t < 320 && Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 40) { toggleZoom(t.clientX, t.clientY); lastTap.t = 0; }
+        else lastTap = { t: Date.now(), x: t.clientX, y: t.clientY };
+      } else if (!["doc", "video", "audio"].includes(k) && Math.abs(dx) > 60 && Math.abs(dy) < Math.abs(dx) * 0.6 && dt < 700 &&
+                 Math.abs(st.scrollLeft - sw.sl) < 2 && !(VW.z && VW.z.w > st.clientWidth + 1)) {
+        navViewer(dx < 0 ? 1 : -1);  // swipe between files when the picture isn't zoomed
+      }
+      sw = null;
+    });
+    st.addEventListener("dblclick", (e) => { if (VW.z && Date.now() - lastTouch > 600) toggleZoom(e.clientX, e.clientY); });
+    st.addEventListener("wheel", (e) => {
+      if (VW.z && e.ctrlKey) { e.preventDefault(); zoomAt(VW.z.scale * Math.exp(-e.deltaY / 300), e.clientX, e.clientY); }
+    }, { passive: false });
+    st.addEventListener("gesturestart", (e) => e.preventDefault());
+  })();
+  window.addEventListener("resize", () => { if (VW.open && VW.z) fitImg(false); });
+  async function saveFile() {
+    const f = VW.file;
+    if (!f) { toast("still opening, try again in a moment"); return; }
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) {
+      try { await navigator.share({ files: [f] }); } catch (e) {}  // the share sheet has "save image" / "save to files"
+      return;
+    }
+    const a = document.createElement("a"); a.href = VW.url; a.download = VW.name || f.name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  $("#vw-close").addEventListener("click", closeViewer);
+  $("#vw-prev").addEventListener("click", () => navViewer(-1));
+  $("#vw-next").addEventListener("click", () => navViewer(1));
+  $("#vw-save").addEventListener("click", saveFile);
+  $("#vw-stage").addEventListener("click", (e) => {
+    if (e.target.closest("[data-save]")) saveFile();
+    else if (e.target.closest("[data-retry]")) showFile();
+  });
+  // any file tile, anywhere: open it in the viewer (capture phase, so the row it sits in doesn't also react)
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("[data-file]");
+    if (!t || !data) return;
+    e.preventDefault(); e.stopPropagation();
+    const set = t.closest("[data-files]"), list = set ? set.dataset.files.split(",") : [t.dataset.file];
+    openViewer(list, Math.max(0, list.indexOf(t.dataset.file)));
+  }, true);
+  document.addEventListener("keydown", (e) => {
+    if (VW.open) {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeViewer(); }  // only the viewer, not the sheet under it
+      else if (e.key === "ArrowLeft") navViewer(-1);
+      else if (e.key === "ArrowRight") navViewer(1);
+      return;
+    }
+    const t = e.target.closest && e.target.closest("[data-file]");
+    if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); t.click(); }
+  }, true);
 
   $("#sheet").addEventListener("click", (e) => {
     const cp = e.target.closest(".copy"); if (cp) { e.stopPropagation(); copyText(cp.dataset.copy); return; }
     if (e.target.closest("#sheet-close")) { closeSheet(); return; }
     const u = e.target.closest("[data-u]"); if (u) { gotoUpdate(u.dataset.u); return; }
+    const g = e.target.closest("[data-g]"); if (g) { gotoGroup(g.dataset.g); return; }
     const o = e.target.closest("[data-open]"); if (o) { openSheet(o.dataset.open); return; }
     const c = e.target.closest(".chk[data-step]");
     if (c && c.dataset.step && !c.closest(".ro") && !c.classList.contains("locked")) toggleStep(c.dataset.step);
@@ -664,9 +1039,13 @@
     const m = e.target.closest(".mail");
     if (m) { m.classList.toggle("open"); if (m.classList.contains("unread")) { m.classList.replace("unread", "read"); unread.delete(m.dataset.id); renderChrome(); } }
   });
+  $("#inbox").addEventListener("keydown", (e) => {
+    if (e.target.classList && e.target.classList.contains("mail") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.target.click(); }
+  });
   const setTab = (t) => { tab = t; LS.set("ferrox.tab", t); renderChrome(); window.scrollTo(0, 0); };
   $("#tab-inbox").addEventListener("click", () => setTab("inbox"));
   $("#tab-board").addEventListener("click", () => setTab("board"));
+  $("#tab-files").addEventListener("click", () => setTab("files"));
   $("#lockbtn").addEventListener("click", () => { LS.del("ferrox.k"); showLock("locked. enter your pin"); });
   async function refresh(silent) {
     const btn = $("#refresh"); btn.classList.add("spin");
