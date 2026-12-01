@@ -65,7 +65,7 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   main { max-width: 680px; margin: 0 auto; padding: 14px 16px calc(96px + var(--sb)); }
   body.on-board main { max-width: 1240px; }
-  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr);
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr);
     background: rgba(17,18,20,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border-top: 1px solid var(--slate); padding: 6px 12px calc(6px + var(--sb)); }
   nav.tabs button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; color: var(--ash);
@@ -296,6 +296,41 @@
   .md th { background: var(--graphite); font-weight: 900; white-space: nowrap; }
   .md td.w { min-width: 15em; }
   .md .meta { color: var(--ash); font-size: 13px; font-weight: 800; }
+  /* ---------- ferrox tab: play with the 3d model ---------- */
+  .fx-intro { color: var(--ash); font-weight: 700; margin: 2px 2px 0; }
+  .fx-intro b { color: var(--bone); }
+  .fx-stage { position: relative; width: 100%; aspect-ratio: 1; border-radius: 18px; background-color: var(--deep);
+    background-repeat: no-repeat; border: 1px solid var(--slate); overflow: hidden; touch-action: none;
+    user-select: none; -webkit-user-select: none; cursor: grab; }
+  .fx-stage.pan { touch-action: pan-y; }
+  .fx-stage:not(.ok)::after { content: "loading…"; position: absolute; inset: 0; display: grid; place-items: center;
+    color: var(--ash); font-weight: 800; }
+  .fx-stage .tag { position: absolute; left: 10px; bottom: 10px; padding: 4px 10px; border-radius: 999px; font-size: 12px;
+    font-weight: 900; background: rgba(17,18,20,.75); color: var(--ash); pointer-events: none; }
+  .fx-eyes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fx-eyes .fx-stage { cursor: default; touch-action: pan-y; }
+  .fx-ctl { margin-top: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .fx-ctl input[type=range] { flex: 1; min-width: 0; accent-color: var(--electric); }
+  .fx-ctl small { color: var(--ash); font-weight: 800; }
+  .fx-moves { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .fx-move { background: var(--graphite); border: 1px solid var(--slate); border-radius: 18px; overflow: hidden; }
+  .fx-move .clip { aspect-ratio: 1; background: var(--deep); }
+  .fx-move .clip img { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .25s; }
+  .fx-move .clip img.ok { opacity: 1; }
+  .fx-move .mt { padding: 12px 14px 14px; }
+  .fx-move h3 { margin: 0 0 2px; font-size: 18px; }
+  .fx-move p { margin: 0 0 10px; color: var(--ash); }
+  .fx-rate { display: flex; gap: 8px; }
+  .fx-rate .chip.up.on { background: var(--moss); border-color: var(--moss); color: var(--ink); }
+  .fx-rate .chip.down.on { background: var(--sand); border-color: var(--sand); color: var(--ink); }
+  .fx-note { width: 100%; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--slate);
+    background: var(--ink); color: var(--bone); font: 700 15px/1.4 "Nunito", sans-serif; }
+  .fx-note::placeholder { color: var(--ash); }
+  .fx-coming { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fx-coming .chip { opacity: .65; cursor: default; }
+  .fx-fb { background: var(--graphite); border: 1px solid var(--slate); border-radius: 18px; padding: 14px; }
+  .fx-fb pre { white-space: pre-wrap; margin: 0 0 12px; font: 700 15px/1.5 "Nunito", sans-serif; color: var(--bone); }
+  .fx-fb pre.none { color: var(--ash); }
 </style>
 </head>
 <body>
@@ -323,11 +358,13 @@
     <section id="inbox"></section>
     <section id="board" hidden></section>
     <section id="files" hidden></section>
+    <section id="ferrox" hidden></section>
   </main>
   <nav class="tabs">
     <button id="tab-inbox" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/></svg>inbox<span class="badge" id="b-inbox" hidden></span></button>
     <button id="tab-board"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="11" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg>board<span class="badge" id="b-board" hidden></span></button>
     <button id="tab-files"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.2-8.2a3.3 3.3 0 0 1 4.7 4.7l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4l7.5-7.5"/></svg>files</button>
+    <button id="tab-ferrox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 10.2L4 3.5l5.3 3.4M18.8 10.2L20 3.5l-5.3 3.4"/><path d="M4.6 13.5a7.4 7.4 0 0 0 14.8 0c0-4-3.3-6.8-7.4-6.8s-7.4 2.8-7.4 6.8z"/><circle cx="9.3" cy="13" r=".9" fill="currentColor"/><circle cx="14.7" cy="13" r=".9" fill="currentColor"/></svg>ferrox</button>
   </nav>
   <div class="scrim" id="scrim" hidden></div>
   <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
@@ -368,7 +405,7 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   let blob = null, data = null, key = null, entered = "", busy = false, lastFetch = 0, unread = new Set();
-  let filter = "all", tab = ["board", "files"].includes(LS.get("ferrox.tab")) ? LS.get("ferrox.tab") : "inbox", sheetKey = null;
+  let filter = "all", tab = ["board", "files", "ferrox"].includes(LS.get("ferrox.tab")) ? LS.get("ferrox.tab") : "inbox", sheetKey = null;
   const PINLEN = () => (blob && blob.pinlen) || 4;
 
   // ---------- your ticks (saved on this device only) ----------
@@ -677,10 +714,134 @@
     const bi = $("#b-inbox"), bb = $("#b-board"), nu = (data.needs_you || []).length;
     bi.hidden = !unread.size; bi.textContent = unread.size;
     bb.hidden = !nu; bb.textContent = nu;
-    ["inbox", "board", "files"].forEach((t) => { $("#" + t).hidden = tab !== t; $("#tab-" + t).classList.toggle("on", tab === t); });
+    ["inbox", "board", "files", "ferrox"].forEach((t) => { $("#" + t).hidden = tab !== t; $("#tab-" + t).classList.toggle("on", tab === t); });
+    if (tab === "ferrox") wakeFerrox(); else sleepFerrox();
     document.body.classList.toggle("on-board", tab === "board");
   }
-  function render() { renderInbox(); renderBoard(); renderFiles(); renderChrome(); if (sheetKey) fillSheet(sheetKey); }
+  function render() { renderInbox(); renderBoard(); renderFiles(); renderFerrox(); renderChrome(); if (sheetKey) fillSheet(sheetKey); }
+
+  // ---------- ferrox tab: the real 3d model to play with ----------
+  // sprite sheets hold every frame in a grid; a stage shows one cell at a time (fast on a phone).
+  // feedback ticks and notes stay on this phone; "copy reply" turns them into a message for the chat.
+  let fb = {};
+  try { fb = JSON.parse(LS.get("ferrox.fb") || "{}") || {}; } catch (e) { fb = {}; }
+  const saveFb = () => LS.set("ferrox.fb", JSON.stringify(fb));
+  const FX = { spin: 0, idle: 0, dragging: false, timer: null, awake: false, loaded: false };
+  function cellPos(s, i) {
+    const c = i % s.cols, r = Math.floor(i / s.cols);
+    return `${s.cols > 1 ? (c / (s.cols - 1)) * 100 : 0}% ${s.rows > 1 ? (r / (s.rows - 1)) * 100 : 0}%`;
+  }
+  const setFrame = (el, s, i) => { if (el && s) el.style.backgroundPosition = cellPos(s, i); };
+  function loadSprite(el, s) {
+    const m = s && s.file && fmeta(s.file);
+    if (!el || !m) return;
+    loadFile(s.file, "url", m.mime).then((u) => { el.style.backgroundImage = `url("${u}")`; el.classList.add("ok"); }, () => {});
+  }
+  function fbText() {
+    const F = data.ferrox; if (!F) return "";
+    const lines = (F.moves || []).map((m) => {
+      const f = fb[m.key] || {}; if (!f.v && !f.note) return null;
+      return `- ${m.name}: ${f.v === "up" ? "good" : f.v === "down" ? "change it" : "note"}${f.note ? ` (${f.note.trim()})` : ""}`;
+    }).filter(Boolean);
+    return lines.length ? "ferrox moves feedback:\n" + lines.join("\n") : "";
+  }
+  function showFb() {
+    const t = fbText(), pre = $("#fx-fb-text"), btn = $("#fx-fb-copy");
+    if (!pre) return;
+    pre.textContent = t || "rate a move above (good or change it, plus a note if you like) and your reply appears here.";
+    pre.classList.toggle("none", !t); btn.hidden = !t;
+  }
+  function renderFerrox() {
+    const F = data.ferrox, el = $("#ferrox");
+    sleepFerrox(); FX.loaded = false;
+    if (!F) { el.innerHTML = `<div class="empty">ferrox's 3d model isn't on the page yet.</div>`; return; }
+    const st = (s) => s ? `background-size:${s.cols * 100}% ${s.rows * 100}%` : "";
+    let h = `<p class="fx-intro">everything here is the real 3d ferrox (model <b>${esc(F.model)}</b>), rendered in blender. play with him.</p>`;
+    if (F.spin) h += `<div class="sec"><span>spin him round</span><span class="cnt">drag</span></div><div class="fx-stage pan" id="fx-spin" style="${st(F.spin)}"></div>`;
+    if (F.look) h += `<div class="sec"><span>look at me</span><span class="cnt">drag your finger</span></div><div class="fx-stage" id="fx-look" style="${st(F.look)}"></div>`;
+    if (F.pupil || F.blink) {
+      h += `<div class="sec"><span>eyes</span></div><div class="fx-eyes">`;
+      if (F.pupil) h += `<div><div class="fx-stage" id="fx-pupil" style="${st(F.pupil)}"><span class="tag">pupils</span></div><div class="fx-ctl"><small>slit</small><input type="range" id="fx-pupil-r" min="0" max="${F.pupil.frames - 1}" value="${Math.round((F.pupil.frames - 1) * 0.85)}" aria-label="pupil size"><small>round</small></div></div>`;
+      if (F.blink) h += `<div><div class="fx-stage" id="fx-blink" style="${st(F.blink)}"><span class="tag">blinks</span></div><div class="fx-ctl"><button class="chip" id="fx-b1">blink</button><button class="chip" id="fx-b2">slow blink</button></div></div>`;
+      h += `</div>`;
+    }
+    const moves = F.moves || [], coming = F.coming || [];
+    h += `<div class="sec"><span>moves</span><span class="cnt">${moves.length} ready · ${coming.length} coming</span></div><div class="fx-moves">`;
+    moves.forEach((m) => {
+      const f = fb[m.key] || {}, meta = fmeta(m.file);
+      h += `<article class="fx-move" data-key="${esc(m.key)}"><div class="clip">${meta ? `<img data-t="${esc(m.file)}" data-m="${esc(meta.mime)}" alt="${esc(m.name)}">` : ""}</div>
+        <div class="mt"><h3 class="display">${esc(m.name)}</h3><p>${esc(m.what)}</p>
+        <div class="fx-rate"><button class="chip up ${f.v === "up" ? "on" : ""}" data-rate="up">good</button><button class="chip down ${f.v === "down" ? "on" : ""}" data-rate="down">change it</button></div>
+        <input class="fx-note" data-note="${esc(m.key)}" placeholder="what should change? (optional)" value="${esc(f.note || "")}"></div></article>`;
+    });
+    h += `</div>`;
+    if (coming.length) h += `<div class="sec"><span>coming next</span></div><div class="fx-coming">${coming.map((c) => `<span class="chip">${esc(c[1])}</span>`).join("")}</div>`;
+    h += `<div class="sec"><span>your feedback</span></div><div class="fx-fb"><pre id="fx-fb-text"></pre><button class="copy" id="fx-fb-copy">copy reply</button></div>`;
+    el.innerHTML = h;
+    showFb();
+    wireFerrox();
+  }
+  function wireFerrox() {
+    const F = data.ferrox;
+    const spin = $("#fx-spin"), look = $("#fx-look"), pupil = $("#fx-pupil"), blink = $("#fx-blink");
+    if (spin) {
+      const s = F.spin, show = (i) => { FX.spin = ((i % s.frames) + s.frames) % s.frames; setFrame(spin, s, FX.spin); };
+      let x0 = 0, f0 = 0;
+      spin.addEventListener("pointerdown", (e) => { FX.dragging = true; x0 = e.clientX; f0 = FX.spin; try { spin.setPointerCapture(e.pointerId); } catch (_) {} });
+      spin.addEventListener("pointermove", (e) => { if (FX.dragging) show(f0 + Math.round((e.clientX - x0) / 7)); });
+      const up = () => { FX.dragging = false; FX.idle = Date.now(); };
+      spin.addEventListener("pointerup", up); spin.addEventListener("pointercancel", up);
+      FX.step = () => { if (!FX.dragging && Date.now() - FX.idle > 3500) show(FX.spin + 1); };
+      show(FX.spin);
+    }
+    if (look) {
+      const s = F.look, cols = s.grid ? s.grid[0] : s.cols, rows = s.grid ? s.grid[1] : s.rows;
+      const centre = Math.floor(rows / 2) * cols + Math.floor(cols / 2);
+      let back = null, down = false;
+      const aim = (e) => {
+        const r = look.getBoundingClientRect();
+        const fx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), fy = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+        setFrame(look, s, Math.round(fy * (rows - 1)) * cols + Math.round(fx * (cols - 1))); clearTimeout(back);
+      };
+      const rest = () => { clearTimeout(back); back = setTimeout(() => setFrame(look, s, centre), 900); };
+      look.addEventListener("pointerdown", (e) => { down = true; try { look.setPointerCapture(e.pointerId); } catch (_) {} aim(e); });
+      look.addEventListener("pointermove", (e) => { if (down || e.pointerType === "mouse") aim(e); });
+      look.addEventListener("pointerup", () => { down = false; rest(); });
+      look.addEventListener("pointercancel", () => { down = false; rest(); });
+      look.addEventListener("pointerleave", () => { if (!down) rest(); });
+      setFrame(look, s, centre);
+    }
+    if (pupil) {
+      const r = $("#fx-pupil-r");
+      const show = () => setFrame(pupil, F.pupil, +r.value);
+      r.addEventListener("input", show); show();
+    }
+    if (blink) {
+      const s = F.blink, last = s.frames - 1;
+      let busy = false;
+      const play = (seq, ms) => {
+        if (busy) return; busy = true;
+        seq.forEach((f, i) => setTimeout(() => { setFrame(blink, s, f); if (i === seq.length - 1) busy = false; }, i * ms));
+      };
+      const fwd = [...Array(s.frames).keys()], back = fwd.slice().reverse();
+      $("#fx-b1").addEventListener("click", () => play(fwd.concat(back), 28));
+      $("#fx-b2").addEventListener("click", () => play(fwd.concat(Array(10).fill(last), back), 90));
+      setFrame(blink, s, 0);
+    }
+  }
+  function wakeFerrox() {
+    const F = data && data.ferrox; if (!F || FX.awake) return;
+    FX.awake = true;
+    if (!FX.loaded) {
+      FX.loaded = true;
+      loadSprite($("#fx-spin"), F.spin); loadSprite($("#fx-look"), F.look);
+      loadSprite($("#fx-pupil"), F.pupil); loadSprite($("#fx-blink"), F.blink);
+      hydrate($("#ferrox"));
+    }
+    clearInterval(FX.timer);
+    FX.timer = setInterval(() => { if (FX.step) FX.step(); }, 90);
+  }
+  function sleepFerrox() { FX.awake = false; clearInterval(FX.timer); FX.timer = null; }
   function showApp() {
     normalize(data); markUnread(); render();
     $("#lock").hidden = true; $("#app").hidden = false; window.scrollTo(0, 0);
@@ -803,13 +964,13 @@
   }
   let toastT = 0;
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 1800); }
-  async function copyText(t) {
+  async function copyText(t, label) {
     try { await navigator.clipboard.writeText(t); }
     catch (e) {
       const ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
       document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e2) {} ta.remove();
     }
-    toast("copied: " + t);
+    toast(label || "copied: " + t);
   }
   function gotoUpdate(id) {
     closeSheet();
@@ -1046,6 +1207,23 @@
   $("#tab-inbox").addEventListener("click", () => setTab("inbox"));
   $("#tab-board").addEventListener("click", () => setTab("board"));
   $("#tab-files").addEventListener("click", () => setTab("files"));
+  $("#tab-ferrox").addEventListener("click", () => setTab("ferrox"));
+  $("#ferrox").addEventListener("click", (e) => {
+    const r = e.target.closest("[data-rate]");
+    if (r) {
+      const key = r.closest("[data-key]").dataset.key, f = fb[key] || (fb[key] = {});
+      f.v = f.v === r.dataset.rate ? "" : r.dataset.rate;
+      r.parentElement.querySelectorAll("[data-rate]").forEach((b) => b.classList.toggle("on", f.v === b.dataset.rate));
+      saveFb(); showFb(); return;
+    }
+    if (e.target.closest("#fx-fb-copy")) copyText(fbText(), "copied: paste it into our chat");
+  });
+  $("#ferrox").addEventListener("input", (e) => {
+    const n = e.target.closest("[data-note]");
+    if (!n) return;
+    (fb[n.dataset.note] || (fb[n.dataset.note] = {})).note = n.value;
+    saveFb(); showFb();
+  });
   $("#lockbtn").addEventListener("click", () => { LS.del("ferrox.k"); showLock("locked. enter your pin"); });
   async function refresh(silent) {
     const btn = $("#refresh"); btn.classList.add("spin");
