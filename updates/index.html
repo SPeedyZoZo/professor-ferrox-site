@@ -315,6 +315,12 @@
   .fx-moves { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
   .fx-move { background: var(--graphite); border: 1px solid var(--slate); border-radius: 18px; overflow: hidden; }
   .fx-move .clip { aspect-ratio: 1; background: var(--deep); }
+  .fx-moves.demos { grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); }
+  .fx-moves.demos .clip { aspect-ratio: 9 / 16; }
+  .fx-moves.demos .mt { padding: 10px 10px 12px; }
+  .fx-moves.demos h3 { font-size: 16px; }
+  .fx-moves.demos p { font-size: 13px; }
+  .fx-moves.demos .fx-rate .chip { padding: 6px 10px; font-size: 13px; }
   .fx-move .clip img { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .25s; }
   .fx-move .clip img.ok { opacity: 1; }
   .fx-move .mt { padding: 12px 14px 14px; }
@@ -739,11 +745,16 @@
   }
   function fbText() {
     const F = data.ferrox; if (!F) return "";
-    const lines = (F.moves || []).map((m) => {
-      const f = fb[m.key] || {}; if (!f.v && !f.note) return null;
+    const line = (m, k) => {
+      const f = fb[k] || {}; if (!f.v && !f.note) return null;
       return `- ${m.name}: ${f.v === "up" ? "good" : f.v === "down" ? "change it" : "note"}${f.note ? ` (${f.note.trim()})` : ""}`;
-    }).filter(Boolean);
-    return lines.length ? "ferrox moves feedback:\n" + lines.join("\n") : "";
+    };
+    const mv = (F.moves || []).map((m) => line(m, m.key)).filter(Boolean);
+    const dm = (F.demos || []).map((m) => line(m, "d:" + m.key)).filter(Boolean);
+    const out = [];
+    if (mv.length) out.push("ferrox moves feedback:\n" + mv.join("\n"));
+    if (dm.length) out.push("ferrox demonstrations feedback:\n" + dm.join("\n"));
+    return out.join("\n\n");
   }
   function showFb() {
     const t = fbText(), pre = $("#fx-fb-text"), btn = $("#fx-fb-copy");
@@ -767,14 +778,21 @@
     }
     const moves = F.moves || [], coming = F.coming || [];
     h += `<div class="sec"><span>moves</span><span class="cnt">${moves.length} ready · ${coming.length} coming</span></div><div class="fx-moves">`;
-    moves.forEach((m) => {
-      const f = fb[m.key] || {}, meta = fmeta(m.file);
-      h += `<article class="fx-move" data-key="${esc(m.key)}"><div class="clip">${meta ? `<img data-t="${esc(m.file)}" data-m="${esc(meta.mime)}" alt="${esc(m.name)}">` : ""}</div>
+    const card = (m, k) => {
+      const f = fb[k] || {}, meta = fmeta(m.file);
+      return `<article class="fx-move" data-key="${esc(k)}"><div class="clip">${meta ? `<img data-t="${esc(m.file)}" data-m="${esc(meta.mime)}" alt="${esc(m.name)}">` : ""}</div>
         <div class="mt"><h3 class="display">${esc(m.name)}</h3><p>${esc(m.what)}</p>
         <div class="fx-rate"><button class="chip up ${f.v === "up" ? "on" : ""}" data-rate="up">good</button><button class="chip down ${f.v === "down" ? "on" : ""}" data-rate="down">change it</button></div>
-        <input class="fx-note" data-note="${esc(m.key)}" placeholder="what should change? (optional)" value="${esc(f.note || "")}"></div></article>`;
-    });
+        <input class="fx-note" data-note="${esc(k)}" placeholder="what should change? (optional)" value="${esc(f.note || "")}"></div></article>`;
+    };
+    moves.forEach((m) => { h += card(m, m.key); });
     h += `</div>`;
+    const demos = F.demos || [];
+    if (demos.length) {
+      h += `<div class="sec"><span>demonstrations</span><span class="cnt">${demos.length} templates</span></div><p class="fx-intro" style="margin:0 2px 10px">how he acts out a topic: reusable scenes the videos are built from, framed like a short.</p><div class="fx-moves demos">`;
+      demos.forEach((m) => { h += card(m, "d:" + m.key); });
+      h += `</div>`;
+    }
     if (coming.length) h += `<div class="sec"><span>coming next</span></div><div class="fx-coming">${coming.map((c) => `<span class="chip">${esc(c[1])}</span>`).join("")}</div>`;
     h += `<div class="sec"><span>your feedback</span></div><div class="fx-fb"><pre id="fx-fb-text"></pre><button class="copy" id="fx-fb-copy">copy reply</button></div>`;
     el.innerHTML = h;
