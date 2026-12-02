@@ -903,7 +903,7 @@
     if (F.look) h += `<div class="sec"><span>look at me</span><span class="cnt">drag your finger</span></div><div class="fx-stage" id="fx-look" style="${st(F.look)}"></div>`;
     if (F.pupil || F.blink) {
       h += `<div class="sec"><span>eyes</span></div><div class="fx-eyes">`;
-      if (F.pupil) h += `<div><div class="fx-stage" id="fx-pupil" style="${st(F.pupil)}"><span class="tag">pupils</span></div><div class="fx-ctl"><small>slit</small><input type="range" id="fx-pupil-r" min="0" max="${F.pupil.frames - 1}" value="${Math.round((F.pupil.frames - 1) * 0.85)}" aria-label="pupil size"><small>round</small></div></div>`;
+      if (F.pupil) h += `<div><div class="fx-stage" id="fx-pupil" style="${st(F.pupil)}"><span class="tag">pupils</span></div><div class="fx-ctl"><small>slit</small><input type="range" id="fx-pupil-r" min="0" max="${F.pupil.frames - 1}" value="${Math.round((F.pupil.frames - 1) * 0.85 / (F.pupil.max || 1))}" aria-label="pupil size"><small>${(F.pupil.max || 1) > 1 ? "huge" : "round"}</small></div></div>`;
       if (F.blink) h += `<div><div class="fx-stage" id="fx-blink" style="${st(F.blink)}"><span class="tag">blinks</span></div><div class="fx-ctl"><button class="chip" id="fx-b1">blink</button><button class="chip" id="fx-b2">slow blink</button></div></div>`;
       h += `</div>`;
     }
