@@ -2,47 +2,289 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>professor ferrox</title>
-<meta name="description" content="a cat in round glasses acts out computer science.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>professor ferrox · computer science, acted out by a cat</title>
+<meta name="description" content="a cat in round glasses acts out computer science. one idea, under a minute, and you'll remember it because you watched a cat do it. every description lists the exam specifications the topic covers (aqa, ocr, cambridge, edexcel).">
+<meta name="theme-color" content="#111214">
+<meta property="og:type" content="website">
+<meta property="og:title" content="professor ferrox">
+<meta property="og:description" content="computer science, acted out by a cat. one idea, under a minute.">
+<meta property="og:url" content="https://speedyzozo.github.io/professor-ferrox-site/">
+<meta property="og:image" content="https://speedyzozo.github.io/professor-ferrox-site/media/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="media/favicon.png">
+<link rel="apple-touch-icon" href="media/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=JetBrains+Mono:wght@500&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="media/posters/ride-the-object.webp">
 </head>
-<body>
+<body class="home">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 120 72">
+    <g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="32" cy="46" r="17"/><circle cx="88" cy="46" r="17"/>
+      <path d="M49 44 Q60 36 71 44"/><path d="M19.5 34.5 L15 11 L33 29"/><path d="M100.5 34.5 L105 11 L87 29"/>
+    </g>
+  </symbol>
+</svg>
+
+<header class="top">
+  <a class="brand" href="./" aria-label="professor ferrox, home">
+    <svg class="mk" aria-hidden="true"><use href="#mark"/></svg>
+    <span>professor ferrox</span>
+  </a>
+  <span class="soon"><i></i><span class="cw">coming </span>soon</span>
+</header>
+
 <main>
-  <svg class="mark" viewBox="0 0 120 48" role="img" aria-label="round wire-rim glasses">
-    <circle cx="32" cy="26" r="17" fill="none" stroke="#2f9bff" stroke-width="4"/>
-    <circle cx="88" cy="26" r="17" fill="none" stroke="#2f9bff" stroke-width="4"/>
-    <path d="M49 24 Q60 16 71 24" fill="none" stroke="#2f9bff" stroke-width="4" stroke-linecap="round"/>
-    <path d="M15 22 L3 16 M105 22 L117 16" stroke="#2f9bff" stroke-width="4" stroke-linecap="round"/>
-  </svg>
-  <h1>professor ferrox</h1>
-  <p class="lede">a cat in round glasses acts out computer science.</p>
+  <section class="hero">
+    <div class="hero-text">
+      <img class="avatar" src="media/avatar.webp" width="320" height="320" alt="ferrox's avatar: a tuxedo cat in round glasses, with electric blue eyes">
+      <h1>professor ferrox</h1>
+      <p class="tagline">computer science, acted out by a cat.</p>
+      <p class="lede">one idea, under a minute, and you'll remember it because you watched a cat do it.</p>
+      <p class="where"><span>soon on</span> <b>youtube shorts</b> <b>tiktok</b> <b>instagram reels</b></p>
+      <a class="btn" href="#clips">watch ferrox work
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <figure class="phone">
+      <button class="screen" type="button" data-clip="media/clips/ride-the-object.webp" data-name="ride the object" data-what="how a cd is read: he rides the spinning disc, eyes on the laser." aria-label="play how a cd is read, bigger">
+        <img id="hero-clip" src="media/posters/ride-the-object.webp" data-anim="media/clips/ride-the-object.webp" width="360" height="640" alt="ferrox riding a spinning cd, his eyes on the laser dot" fetchpriority="high">
+        <span class="tag"><svg aria-hidden="true"><use href="#mark"/></svg>inside the machine</span>
+        <span class="captions" aria-hidden="true"></span>
+      </button>
+      <figcaption>how a cd is read: ferrox rides the disc and watches the laser</figcaption>
+    </figure>
+  </section>
 
-  <div class="card">
-    <p>each short takes one idea (how a cd is read, how a stack works, how binary search halves a list) and explains it in under a minute. ferrox doesn't talk. he just does cat things that happen to show the idea: riding a spinning disc, chasing a laser dot, knocking the top box off a pile.</p>
-    <p class="muted">every video description lists the exam specifications the topic covers.</p>
-  </div>
+  <section class="how" aria-labelledby="how-h">
+    <p class="kicker">how it works</p>
+    <h2 id="how-h">one idea. under a minute.</h2>
+    <ol class="steps">
+      <li><b>one idea</b><span>each short takes a single idea: how a cd is read, how a stack works, how binary search halves a list.</span></li>
+      <li><b>a cat acts it out</b><span>ferrox never talks. he does cat things that happen to show the idea: riding a spinning disc, chasing a laser dot, knocking the top box off a pile.</span></li>
+      <li><b>you remember it</b><span>a calm voice explains, captions follow every word, and there's an exam tip before it loops.</span></li>
+    </ol>
+  </section>
 
-  <h2>about the professor ferrox app</h2>
-  <p>"professor ferrox" is also the name of the small private tool that runs this channel. it is used only by the channel's owner, on their own computer, to:</p>
-  <ul>
-    <li>upload the channel's own videos to youtube as private drafts for the owner to review and schedule, and</li>
-    <li>send the owner a daily progress email from their own gmail account to themselves.</li>
-  </ul>
-  <p>it does not collect or use anyone else's data. read the <a href="privacy.html">privacy policy</a> for the details.</p>
+  <section id="clips" aria-labelledby="clips-h">
+    <p class="kicker">the demonstrations</p>
+    <h2 id="clips-h">how ferrox shows it</h2>
+    <p class="intro">ten scenes, each one a way of seeing an idea. tap one to watch it bigger.</p>
+    <ul class="grid demos">
+<!-- clips:demos -->
+<li><button class="clip" type="button" data-clip="media/clips/ride-the-object.webp" data-name="ride the object" data-what="how a cd is read: he rides the spinning disc, eyes on the laser." aria-label="play ride the object"><img src="media/posters/ride-the-object.webp" data-anim="media/clips/ride-the-object.webp" width="360" height="640" alt="ferrox: ride the object" loading="lazy" decoding="async"><span class="cap"><b>ride the object</b><small>how a cd is read: he rides the spinning disc, eyes on the laser.</small></span></button></li>
+<li><button class="clip" type="button" data-clip="media/clips/chase-the-dot.webp" data-name="chase the dot" data-what="search, graph traversal, packet routing: eyes on the dot, then the pounce." aria-label="play chase the dot"><img src="media/posters/chase-the-dot.webp" data-anim="media/clips/chase-the-dot.webp" width="360" height="640" alt="ferrox: chase the dot" loading="lazy" decoding="async"><span class="cap"><b>chase the dot</b><small>search, graph traversal, packet routing: eyes on the dot, then the pounce.</small></span></button></li>
+<li><button class="clip" type="button" data-clip="media/clips/knock-off.webp" data-name="knock off" data-what="stack pop and deletion: off the edge it goes. then a smug look at you." aria-label="play knock off"><img src="media/posters/knock-off.webp" data-anim="media/clips/knock-off.webp" width="360" height="640" alt="ferrox: knock off" loading="lazy" decoding="async"><span class="cap"><b>knock off</b><small>stack pop and deletion: off the edge it goes. then a smug look at you.</small></span></button></li>
+<li><button class="clip" type="button" data-clip="media/clips/paw-switch.webp" data-name="paw switch" data-what="bits, gates and flags: press the button, the bulb lights." aria-label="play paw switch"><img src="media/posters/paw-switch.webp" data-anim="media/clips/paw-switch.webp" width="360" height="640" alt="ferrox: paw switch" loading="lazy" decoding="async"><span class="cap"><b>paw switch</b><small>bits, gates and flags: press the button, the bulb lights.</small></span></button></li>
+<li><button class="clip" type="button" data-clip="media/clips/box-hop.webp" data-name="box hop" data-what="variables and arrays: hopping from box to box, one index at a time." aria-label="play box hop"><img src="media/posters/box-hop.webp" data-anim="media/clips/box-hop.webp" width="360" height="640" alt="ferrox: box hop" loading="lazy" decoding="async"><span class="cap"><b>box hop</b><small>variables and arrays: hopping from box to box, one index at a time.</small></span></button></li>
+<li><button class="clip" type="button" data-clip="media/clips/yarn-trail.webp" data-name="yarn trail" data-what="linked lists and pointers: the ball rolls on, the strand links it back." aria-label="play yarn trail"><img src="media/posters/yarn-trail.webp" data-anim="media/clips/yarn-trail.webp" width="360" height="640" alt="ferrox: yarn trail" loading="lazy" decoding="async"><span class="cap"><b>yarn trail</b><small>linked lists and pointers: the ball rolls on, the strand links it back.</small></span></button></li>
+<li><button class="clip" type="button" data-clip="media/clips/sort-by-batting.webp" data-name="sort by batting" data-what="sorting: two boxes swap into order with one swipe." aria-label="play sort by batting"><img src="media/posters/sort-by-batting.webp" data-anim="media/clips/sort-by-batting.webp" width="360" height="640" alt="ferrox: sort by batting" loading="lazy" decoding="async"><span class="cap"><b>sort by batting</b><small>sorting: two boxes swap into order with one swipe.</small></span></button></li>
+<li><button class="clip" type="button" data-clip="media/clips/sleep-and-wake.webp" data-name="sleep and wake" data-what="interrupts and scheduling: asleep until the bulb lights." aria-label="play sleep and wake"><img src="media/posters/sleep-and-wake.webp" data-anim="media/clips/sleep-and-wake.webp" width="360" height="640" alt="ferrox: sleep and wake" loading="lazy" decoding="async"><span class="cap"><b>sleep and wake</b><small>interrupts and scheduling: asleep until the bulb lights.</small></span></button></li>
+<li><button class="clip" type="button" data-clip="media/clips/startle.webp" data-name="startle" data-what="errors and exceptions: something pops up, the halloween cat appears." aria-label="play startle"><img src="media/posters/startle.webp" data-anim="media/clips/startle.webp" width="360" height="640" alt="ferrox: startle" loading="lazy" decoding="async"><span class="cap"><b>startle</b><small>errors and exceptions: something pops up, the halloween cat appears.</small></span></button></li>
+<li><button class="clip" type="button" data-clip="media/clips/watch-the-screen.webp" data-name="watch the screen" data-what="abstract topics: he watches, tilts his head; the card does the teaching." aria-label="play watch the screen"><img src="media/posters/watch-the-screen.webp" data-anim="media/clips/watch-the-screen.webp" width="360" height="640" alt="ferrox: watch the screen" loading="lazy" decoding="async"><span class="cap"><b>watch the screen</b><small>abstract topics: he watches, tilts his head; the card does the teaching.</small></span></button></li>
+<!-- /clips:demos -->
+    </ul>
+    <p class="note">test renders of the 3d model. the shorts add the voice, captions and diagrams.</p>
+  </section>
 
-  <footer>
-    <nav>
-      <a href="privacy.html">privacy policy</a>
-      <a href="terms.html">terms of service</a>
-      <a href="https://github.com/SPeedyZoZo/professor-ferrox-site/issues">contact</a>
-      <a href="updates/">updates</a>
-    </nav>
-    <p class="muted">© 2026 professor ferrox</p>
-  </footer>
+  <section id="cat" aria-labelledby="cat-h">
+    <p class="kicker">the professor</p>
+    <h2 id="cat-h">a real cat, mostly</h2>
+    <p class="intro">ferrox never speaks. his mouth only opens to yawn or groom, the way a real cat's does. the rest is ears, eyes, tail and timing.</p>
+    <ul class="strip moves">
+<!-- clips:moves -->
+<li><button class="clip" type="button" data-clip="media/clips/slow-blink.webp" data-name="slow blink" data-what="a cat&#x27;s &quot;i like you&quot;: the eyes close slowly, stay shut a moment, then open." aria-label="play slow blink"><img src="media/posters/slow-blink.webp" data-anim="media/clips/slow-blink.webp" width="400" height="400" alt="ferrox: slow blink" loading="lazy" decoding="async"><span class="cap"><b>slow blink</b></span></button></li>
+<li><button class="clip" type="button" data-clip="media/clips/head-tilt.webp" data-name="head tilt" data-what="the curious tilt, ears up and pupils wide: &quot;wait, what was that?&quot;" aria-label="play head tilt"><img src="media/posters/head-tilt.webp" data-anim="media/clips/head-tilt.webp" width="400" height="400" alt="ferrox: head tilt" loading="lazy" decoding="async"><span class="cap"><b>head tilt</b></span></button></li>
+<li><button class="clip" type="button" data-clip="media/clips/yawn.webp" data-name="yawn" data-what="head back, eyes shut, a big pink yawn with two little fangs, then a lick of the lips." aria-label="play yawn"><img src="media/posters/yawn.webp" data-anim="media/clips/yawn.webp" width="400" height="400" alt="ferrox: yawn" loading="lazy" decoding="async"><span class="cap"><b>yawn</b></span></button></li>
+<li><button class="clip" type="button" data-clip="media/clips/stretch.webp" data-name="stretch" data-what="the big front stretch, bum up, tail up, eyes half shut." aria-label="play stretch"><img src="media/posters/stretch.webp" data-anim="media/clips/stretch.webp" width="400" height="400" alt="ferrox: stretch" loading="lazy" decoding="async"><span class="cap"><b>stretch</b></span></button></li>
+<li><button class="clip" type="button" data-clip="media/clips/knead.webp" data-name="knead" data-what="making biscuits: front paws pressing in turn, eyes half shut." aria-label="play knead"><img src="media/posters/knead.webp" data-anim="media/clips/knead.webp" width="400" height="400" alt="ferrox: knead" loading="lazy" decoding="async"><span class="cap"><b>knead</b></span></button></li>
+<li><button class="clip" type="button" data-clip="media/clips/pounce.webp" data-name="pounce" data-what="crouch, bum-wiggle, leap, land." aria-label="play pounce"><img src="media/posters/pounce.webp" data-anim="media/clips/pounce.webp" width="400" height="400" alt="ferrox: pounce" loading="lazy" decoding="async"><span class="cap"><b>pounce</b></span></button></li>
+<li><button class="clip" type="button" data-clip="media/clips/roll.webp" data-name="roll over" data-what="onto his back, paws curled up batting the air, then back to a loaf." aria-label="play roll over"><img src="media/posters/roll.webp" data-anim="media/clips/roll.webp" width="400" height="400" alt="ferrox: roll over" loading="lazy" decoding="async"><span class="cap"><b>roll over</b></span></button></li>
+<li><button class="clip" type="button" data-clip="media/clips/groom.webp" data-name="groom" data-what="licks his paw, then wipes it over his face." aria-label="play groom"><img src="media/posters/groom.webp" data-anim="media/clips/groom.webp" width="400" height="400" alt="ferrox: groom" loading="lazy" decoding="async"><span class="cap"><b>groom</b></span></button></li>
+<li><button class="clip" type="button" data-clip="media/clips/loaf.webp" data-name="loaf" data-what="tucked up like a loaf of bread: paws under the chest, eyes half shut, content." aria-label="play loaf"><img src="media/posters/loaf.webp" data-anim="media/clips/loaf.webp" width="400" height="400" alt="ferrox: loaf" loading="lazy" decoding="async"><span class="cap"><b>loaf</b></span></button></li>
+<li><button class="clip" type="button" data-clip="media/clips/curl.webp" data-name="curl up" data-what="asleep on his side, nose to tail, slow breaths, a twitch of one ear." aria-label="play curl up"><img src="media/posters/curl.webp" data-anim="media/clips/curl.webp" width="400" height="400" alt="ferrox: curl up" loading="lazy" decoding="async"><span class="cap"><b>curl up</b></span></button></li>
+<!-- /clips:moves -->
+    </ul>
+  </section>
+
+  <section id="series" aria-labelledby="series-h">
+    <p class="kicker">the series</p>
+    <h2 id="series-h">seven kinds of short</h2>
+    <p class="intro">every short wears a tag at the top, so you know what kind of idea is coming.</p>
+    <ul class="series">
+      <li><span class="tag"><svg aria-hidden="true"><use href="#mark"/></svg>data</span>
+        <p>number systems, images, sound, compression, encryption, error checks.</p>
+        <p class="eg"><span>counting in binary</span><span>hexadecimal in 45 seconds</span><span>two's complement</span></p></li>
+      <li><span class="tag"><svg aria-hidden="true"><use href="#mark"/></svg>code</span>
+        <p>programming, algorithms, object-oriented code and the theory of computation.</p>
+        <p class="eg"><span>for vs while loops</span><span>binary search</span><span>recursion</span></p></li>
+      <li><span class="tag"><svg aria-hidden="true"><use href="#mark"/></svg>structures</span>
+        <p>arrays, records, stacks, queues, lists, trees, graphs and hashing.</p>
+        <p class="eg"><span>stacks</span><span>linked lists</span><span>trees</span></p></li>
+      <li><span class="tag"><svg aria-hidden="true"><use href="#mark"/></svg>inside the machine</span>
+        <p>the cpu, memory, storage, logic gates, operating systems and translators.</p>
+        <p class="eg"><span>how a cd is read</span><span>fetch-decode-execute</span><span>interrupts</span></p></li>
+      <li><span class="tag"><svg aria-hidden="true"><use href="#mark"/></svg>the network</span>
+        <p>networks, the internet, the web, databases, security, law and ethics.</p>
+        <p class="eg"><span>packet switching</span><span>dns</span><span>sql select</span></p></li>
+      <li><span class="tag"><svg aria-hidden="true"><use href="#mark"/></svg>exam trap</span>
+        <p>a common mistake, a spot-the-bug, or a place where the boards disagree.</p>
+        <p class="eg"><span>kb vs kib</span><span>= vs ==</span><span>or vs xor</span></p></li>
+      <li><span class="tag"><svg aria-hidden="true"><use href="#mark"/></svg>sunday speedrun</span>
+        <p>the week's ideas again, quick-fire, in 45 seconds.</p>
+        <p class="eg"><span>nothing new, all recall</span></p></li>
+    </ul>
+  </section>
+
+  <section id="boards" aria-labelledby="boards-h">
+    <p class="kicker">exam boards</p>
+    <h2 id="boards-h">matched to your specification</h2>
+    <p class="intro">the videos teach the idea, not a course. the description does the matching: every one ends with the exact spec points it covers, on each board that has it.</p>
+    <ul class="boards">
+      <li><b>aqa</b><code>7517</code></li>
+      <li><b>ocr</b><code>h446</code></li>
+      <li><b>cambridge</b><code>9618</code></li>
+      <li><b>pearson edexcel</b><code>xcp01 · ycp01</code></li>
+    </ul>
+    <figure class="desc">
+      <figcaption>a description, for example</figcaption>
+      <p class="d-title">how a cd is read</p>
+      <p>a laser reads pits and lands, and it's the change between them that means 1.</p>
+      <p class="mono"><span>covers:</span> aqa 7517 4.7.4.2 · ocr h446 1.1.3b · cambridge 9618 3.1</p>
+      <p class="d-muted">spec wording and depth vary by board, so check yours.</p>
+    </figure>
+    <ul class="stats">
+      <li><b>271</b><span>ideas planned</span></li>
+      <li><b>4</b><span>specifications</span></li>
+      <li><b>&lt;1 min</b><span>every short</span></li>
+    </ul>
+  </section>
+
+  <section id="made" aria-labelledby="made-h">
+    <p class="kicker">behind the scenes</p>
+    <h2 id="made-h">how it's made</h2>
+    <ul class="made">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7zm0 0v10m0 0 9-5m-9 5-9-5m9 5v10"/></svg>
+        <b>a 3d model, animated</b><span>ferrox is built and rigged in blender, and every move is animated on his skeleton. every shot of him is that model, never generated video.</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
+        <b>checked against the specs</b><span>every script is checked against the four specifications and their pseudocode conventions, and every code example is run before the short is made.</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM7 14h4m2 0h4M7 11h10"/></svg>
+        <b>works with the sound off</b><span>captions follow every word, and the word being said lights up blue.</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>
+        <b>watched before it goes out</b><span>a person watches every short before it's published.</span></li>
+    </ul>
+  </section>
+
+  <section id="app" class="app" aria-labelledby="app-h">
+    <h2 id="app-h">about the professor ferrox app</h2>
+    <p>"professor ferrox" is also the name of the small private tool that runs this channel. it is used only by the channel's owner, on their own computer, to:</p>
+    <ul>
+      <li>upload the channel's own videos to youtube as private drafts for the owner to review and schedule, and</li>
+      <li>send the owner progress emails from their own gmail account to themselves.</li>
+    </ul>
+    <p>it does not collect or use anyone else's data. read the <a href="privacy.html">privacy policy</a> for the details.</p>
+  </section>
 </main>
+
+<footer class="foot">
+  <a class="brand" href="./"><svg class="mk" aria-hidden="true"><use href="#mark"/></svg><span>professor ferrox</span></a>
+  <nav>
+    <a href="privacy.html">privacy policy</a>
+    <a href="terms.html">terms of service</a>
+    <a href="https://github.com/SPeedyZoZo/professor-ferrox-site/issues">contact</a>
+    <a href="updates/">updates</a>
+  </nav>
+  <p class="muted">© 2026 professor ferrox</p>
+</footer>
+
+<dialog id="lb" aria-labelledby="lb-name">
+  <figure>
+    <img alt="" width="432" height="768">
+    <figcaption><b id="lb-name"></b><span></span></figcaption>
+  </figure>
+  <button class="x" type="button" aria-label="close">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+  </button>
+</dialog>
+
+<script>
+(() => {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // clips show a still until they scroll into view, then play; they go back to the still when they leave
+  const clips = [...document.querySelectorAll("img[data-anim]")];
+  clips.forEach(i => { i.dataset.still = i.getAttribute("src"); });
+  const show = (img, on) => {
+    const want = on ? img.dataset.anim : img.dataset.still;
+    if (img.getAttribute("src") !== want) img.src = want;
+  };
+  if (!still && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => show(e.target, e.isIntersecting)), { rootMargin: "80px" });
+    clips.forEach(i => io.observe(i));
+  }
+
+  // the hero's captions, styled like the shorts: the word being said turns blue
+  const cap = document.querySelector(".captions");
+  const lines = [
+    ["a laser reads", "the spinning disc."],
+    ["pits look dim,", "lands look bright."],
+    ["it's the change", "between them."],
+    ["a change is a 1.", "no change, a 0."]
+  ];
+  const draw = (n, w) => {
+    let k = 0;
+    cap.innerHTML = lines[n].map(l => "<span>" + l.split(" ").map(x => {
+      const on = k++ === w;
+      return on ? '<em>' + x + "</em>" : x;
+    }).join(" ") + "</span>").join("");
+  };
+  if (still) { draw(2, 2); }
+  else {
+    let n = 0, w = 0, timer = 0, live = false;
+    const words = i => lines[i].join(" ").split(" ").length;
+    const tick = () => {
+      draw(n, w);
+      if (++w >= words(n)) { w = 0; n = (n + 1) % lines.length; timer = setTimeout(tick, 900); }
+      else timer = setTimeout(tick, 330);
+    };
+    const run = on => { if (on === live) return; live = on; clearTimeout(timer); if (on) tick(); };
+    draw(0, -1);
+    if ("IntersectionObserver" in window)
+      new IntersectionObserver(es => run(es[0].isIntersecting && !document.hidden)).observe(cap.closest(".screen"));
+    else run(true);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) run(false); });
+  }
+
+  // tap a clip to watch it bigger; the phone's back button closes it
+  const lb = document.getElementById("lb");
+  const big = lb.querySelector("img"), nm = lb.querySelector("b"), tx = lb.querySelector("figcaption span");
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-clip]");
+    if (!b) return;
+    big.src = b.dataset.clip;
+    big.alt = "ferrox: " + b.dataset.name;
+    nm.textContent = b.dataset.name;
+    tx.textContent = b.dataset.what;
+    lb.showModal();
+    history.pushState({ lb: 1 }, "");
+  });
+  // closing always goes through history, so the back button, the x, a tap outside and esc all agree
+  const shut = () => { if (lb.open) lb.close(); big.removeAttribute("src"); };
+  const back = () => { if (history.state && history.state.lb) history.back(); else shut(); };
+  lb.querySelector(".x").addEventListener("click", back);
+  lb.addEventListener("click", e => { if (e.target === lb) back(); });
+  lb.addEventListener("cancel", e => { e.preventDefault(); back(); });
+  lb.addEventListener("close", () => {
+    big.removeAttribute("src");
+    if (history.state && history.state.lb) history.back();
+  });
+  addEventListener("popstate", shut);
+})();
+</script>
 </body>
 </html>
