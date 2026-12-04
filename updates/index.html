@@ -65,7 +65,7 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   main { max-width: 680px; margin: 0 auto; padding: 14px 16px calc(96px + var(--sb)); }
   body.on-board main { max-width: 1240px; }
-  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(5, 1fr);
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(6, 1fr);
     background: rgba(17,18,20,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border-top: 1px solid var(--slate); padding: 6px max(4px, env(safe-area-inset-left, 0px)) calc(6px + var(--sb)); }
   @media (min-width: 640px) { nav.tabs { padding-left: max(12px, calc(50% - 320px)); padding-right: max(12px, calc(50% - 320px)); } }
@@ -74,6 +74,57 @@
   nav.tabs button.on { color: var(--electric); }
   nav.tabs .badge { position: absolute; top: 2px; left: calc(50% + 8px); min-width: 18px; height: 18px; padding: 0 5px;
     border-radius: 9px; background: var(--electric); color: var(--ink); font-size: 11px; line-height: 18px; }
+
+  /* ---------- shorts: review the finished shorts like youtube shorts (2026-12-04) ---------- */
+  body.on-shorts header.top { display: none; }
+  body.on-shorts main { padding: 0; max-width: none; }
+  #shorts { position: fixed; left: 0; right: 0; top: 0; bottom: calc(62px + var(--sb)); background: #000; z-index: 4; }
+  .sv-feed { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; }
+  .sv-feed::-webkit-scrollbar { display: none; }
+  .sv-item { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; place-items: center; }
+  .sv-frame { position: relative; height: 100%; aspect-ratio: 9 / 16; max-width: 100%; background: #000; overflow: hidden; }
+  .sv-frame video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+  .sv-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ash); font-weight: 800; font-size: 14px; pointer-events: none; }
+  .sv-flash { position: absolute; left: 50%; top: 45%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%;
+    background: rgba(0,0,0,.45); display: grid; place-items: center; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .sv-flash.on { opacity: 1; }
+  .sv-acts { position: absolute; right: 8px; bottom: 96px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+  .sv-acts button { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #fff; font: 800 11px "Nunito", sans-serif;
+    text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+  .sv-acts button span.ic { width: 48px; height: 48px; border-radius: 50%; background: rgba(28,29,33,.72); display: grid; place-items: center; }
+  .sv-acts button.on span.ic { background: var(--electric); }
+  .sv-acts button.on.down span.ic { background: var(--brick); }
+  .sv-meta { position: absolute; left: 12px; right: 76px; bottom: 22px; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.9); }
+  .sv-meta .row { display: flex; gap: 8px; align-items: center; font-size: 12px; font-weight: 800; margin-bottom: 6px; flex-wrap: wrap; }
+  .sv-meta .pill { background: rgba(28,29,33,.8); border: 1px solid var(--slate); border-radius: 999px; padding: 2px 9px; }
+  .sv-meta .st { color: var(--sand); }
+  .sv-meta .st.ok { color: #9fd07a; } .sv-meta .st.no { color: #f08a72; }
+  .sv-meta h3 { margin: 0; font: 600 17px "Fredoka", sans-serif; line-height: 1.2; }
+  .sv-meta .more { color: #d6d6d6; font-size: 12px; font-weight: 800; margin-top: 4px; text-decoration: underline;
+    background: none; border: 0; padding: 0; text-shadow: inherit; }
+  .sv-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; display: flex; align-items: flex-end; cursor: pointer; }
+  .sv-bar i { display: block; height: 3px; width: 0; background: var(--electric); }
+  .sv-top { position: absolute; left: 0; right: 0; top: calc(10px + var(--st)); display: flex; justify-content: center; gap: 8px; z-index: 2; pointer-events: none; }
+  .sv-top > * { pointer-events: auto; }
+  .sv-chip { background: rgba(28,29,33,.85); border: 1px solid var(--slate); color: #fff; border-radius: 999px; padding: 7px 13px; font: 800 13px "Nunito", sans-serif; }
+  .sv-chip.copy { background: var(--electric); border-color: var(--electric); color: var(--ink); }
+  .sv-sound { position: absolute; top: calc(56px + var(--st)); right: 12px; }
+  .sv-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: var(--graphite); border-top: 1px solid var(--slate);
+    border-radius: 18px 18px 0 0; padding: 14px 16px calc(16px + var(--sb)); max-height: 72vh; overflow-y: auto; max-width: 680px; margin: 0 auto; }
+  .sv-sheet h4 { margin: 0 0 8px; font: 600 17px "Fredoka", sans-serif; }
+  .sv-sheet textarea { width: 100%; box-sizing: border-box; min-height: 84px; background: var(--ink); color: var(--bone); border: 1px solid var(--slate);
+    border-radius: 12px; padding: 10px; font: 600 15px "Nunito", sans-serif; }
+  .sv-sheet .bar { display: flex; gap: 8px; margin-top: 10px; align-items: center; flex-wrap: wrap; }
+  .sv-sheet .btn { background: var(--slate); color: var(--bone); border-radius: 10px; padding: 9px 14px; font-weight: 800; }
+  .sv-sheet .btn.pri { background: var(--electric); color: var(--ink); }
+  .sv-sheet label { display: flex; gap: 6px; align-items: center; font-weight: 800; font-size: 13px; color: var(--ash); }
+  .sv-sheet ul { list-style: none; padding: 0; margin: 10px 0 0; }
+  .sv-sheet li { background: var(--ink); border-radius: 10px; padding: 8px 10px; margin-top: 6px; display: flex; gap: 8px; font-size: 14px; }
+  .sv-sheet li b { color: var(--sand); white-space: nowrap; } .sv-sheet li span { flex: 1; }
+  .sv-sheet li button { color: var(--ash); font-weight: 800; }
+  .sv-sheet pre { white-space: pre-wrap; font: 600 14px "Nunito", sans-serif; color: var(--bone); background: var(--ink); border-radius: 10px; padding: 10px; }
+  .sv-dim { position: fixed; inset: 0; z-index: 8; background: rgba(0,0,0,.45); }
+  .sv-empty { height: 100%; display: grid; place-items: center; text-align: center; color: var(--ash); padding: 24px; font-weight: 700; line-height: 1.5; }
 
   /* ---------- inbox ---------- */
   .needs { background: var(--graphite); border: 2px solid var(--electric); border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; }
@@ -493,12 +544,14 @@
     <section id="plan" hidden></section>
     <section id="files" hidden></section>
     <section id="ferrox" hidden></section>
+    <section id="shorts" hidden></section>
   </main>
   <nav class="tabs">
     <button id="tab-inbox" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/></svg>inbox<span class="badge" id="b-inbox" hidden></span></button>
     <button id="tab-board"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="11" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg>board<span class="badge" id="b-board" hidden></span></button>
     <button id="tab-plan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2"/></svg>plan</button>
     <button id="tab-files"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.2-8.2a3.3 3.3 0 0 1 4.7 4.7l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4l7.5-7.5"/></svg>files</button>
+    <button id="tab-shorts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9.5l4 2.5-4 2.5z" fill="currentColor"/></svg>shorts<span class="badge" id="b-shorts" hidden></span></button>
     <button id="tab-ferrox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 10.2L4 3.5l5.3 3.4M18.8 10.2L20 3.5l-5.3 3.4"/><path d="M4.6 13.5a7.4 7.4 0 0 0 14.8 0c0-4-3.3-6.8-7.4-6.8s-7.4 2.8-7.4 6.8z"/><circle cx="9.3" cy="13" r=".9" fill="currentColor"/><circle cx="14.7" cy="13" r=".9" fill="currentColor"/></svg>ferrox</button>
   </nav>
   <div class="scrim" id="scrim" hidden></div>
@@ -540,7 +593,7 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   let blob = null, data = null, key = null, entered = "", busy = false, lastFetch = 0, unread = new Set();
-  let filter = "all", tab = ["board", "plan", "files", "ferrox"].includes(LS.get("ferrox.tab")) ? LS.get("ferrox.tab") : "inbox", sheetKey = null;
+  let filter = "all", tab = ["board", "plan", "files", "ferrox", "shorts"].includes(LS.get("ferrox.tab")) ? LS.get("ferrox.tab") : "inbox", sheetKey = null;
   const PINLEN = () => (blob && blob.pinlen) || 4;
 
   // ---------- your ticks (saved on this device only) ----------
@@ -850,12 +903,192 @@
     const bi = $("#b-inbox"), bb = $("#b-board"), nu = (data.needs_you || []).length;
     bi.hidden = !unread.size; bi.textContent = unread.size;
     bb.hidden = !nu; bb.textContent = nu;
-    ["inbox", "board", "plan", "files", "ferrox"].forEach((t) => { $("#" + t).hidden = tab !== t; $("#tab-" + t).classList.toggle("on", tab === t); });
+    ["inbox", "board", "plan", "files", "ferrox", "shorts"].forEach((t) => { $("#" + t).hidden = tab !== t; $("#tab-" + t).classList.toggle("on", tab === t); });
     if (tab === "ferrox") wakeFerrox(); else sleepFerrox();
+    document.body.classList.toggle("on-shorts", tab === "shorts");
+    if (tab === "shorts") svWake(); else svSleep();
+    const bs = $("#b-shorts"), nr = svToReview();
+    bs.hidden = !nr; bs.textContent = nr;
     if (tab === "plan") planWake();
     document.body.classList.toggle("on-board", tab === "board");
   }
-  function render() { renderInbox(); renderBoard(); renderPlan(); renderFiles(); renderFerrox(); renderChrome(); if (sheetKey) fillSheet(sheetKey); }
+  function render() { renderInbox(); renderBoard(); renderPlan(); renderFiles(); renderFerrox(); renderShorts(); renderChrome(); if (sheetKey) fillSheet(sheetKey); }
+
+  // ---------- shorts: the finished shorts, one at a time, full screen, swipe up for the next (2026-12-04) ----------
+  // like / dislike / comments are kept on this phone (localStorage ferrox.sv), keyed by the short and its video
+  // version, so a remade short starts fresh. "copy feedback" writes the reply to paste into the chat with claude,
+  // and `python ferrox.py feedback` applies it (likes let a short upload, private; the rest is acted on).
+  const SV = { fb: {}, muted: true, cur: -1, obs: null, sheet: null, ticker: 0 };
+  try { SV.fb = JSON.parse(LS.get("ferrox.sv") || "{}") || {}; } catch (e) { SV.fb = {}; }
+  const svSave = () => LS.set("ferrox.sv", JSON.stringify(SV.fb));
+  const svList = () => (data && data.shorts) || [];
+  const svKey = (s) => s.id + "@" + (s.ver || "");
+  const svF = (s) => SV.fb[svKey(s)] || (SV.fb[svKey(s)] = { v: "", notes: [] });
+  const svHas = (f) => !!(f && (f.v || (f.notes && f.notes.length)));
+  const svToReview = () => svList().filter((s) => s.state === "review" && !svHas(SV.fb[svKey(s)])).length;
+  const mmss = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+  const THUMB = '<path d="M7 10v11H3V10z"/><path d="M7 10l4.5-7a2.2 2.2 0 0 1 3.5 2.2L14 10h5.6a2 2 0 0 1 2 2.3l-1.3 7A2 2 0 0 1 18.3 21H7"/>';
+  const SVG = (inner, extra) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"${extra || ""}>${inner}</svg>`;
+  const IC = {
+    up: SVG(THUMB), down: SVG(THUMB, ' style="transform:rotate(180deg)"'),
+    note: SVG('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5.1A8 8 0 1 1 21 12z"/>'),
+    info: SVG('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/>'),
+    play: '<svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M8 5l11 7-11 7z"/></svg>',
+    pause: '<svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  };
+  const ST = { review: ["waiting for your review", ""], liked: ["you liked it: it uploads (private) at the next nightly run", "ok"],
+    redo: ["being changed after your feedback", "no"], uploaded: ["uploaded, private: schedule it in youtube studio", "ok"],
+    pilot: ["pilot: you approved it in phase 5", "ok"] };
+  function svText() {
+    const lines = [];
+    svList().forEach((s) => {
+      const f = SV.fb[svKey(s)];
+      if (!svHas(f)) return;
+      lines.push(`- ${s.id} [v:${s.ver || "-"}] (${s.title}): ${f.v === "up" ? "like" : f.v === "down" ? "dislike" : "comments only"}`);
+      (f.notes || []).forEach((n) => lines.push(`  - ${n.t != null ? "at " + mmss(n.t) + ": " : ""}${n.text.trim().replace(/\s+/g, " ")}`));
+    });
+    return lines.length ? "shorts feedback (ferrox app):\n" + lines.join("\n") : "";
+  }
+  function svTop() {
+    const el = $("#sv-top"); if (!el) return;
+    const list = svList(), n = list.filter((s) => svHas(SV.fb[svKey(s)])).length;
+    el.innerHTML = (list.length ? `<span class="sv-chip">${Math.max(1, SV.cur + 1)} / ${list.length}</span>` : "") +
+      (n ? `<button class="sv-chip copy" data-sv="copy">copy feedback (${n})</button>` : "");
+  }
+  function renderShorts() {
+    const el = $("#shorts"); if (!el) return;
+    svSleep(); if (SV.obs) { SV.obs.disconnect(); SV.obs = null; }
+    const list = svList();
+    if (!list.length) {
+      el.innerHTML = `<div class="sv-empty">no shorts to review yet.<br>finished shorts appear here a week or more before they go out.<br>like, dislike or comment on each, then copy your feedback into the chat.</div>`;
+      return;
+    }
+    el.innerHTML = `<div class="sv-top" id="sv-top"></div><div class="sv-feed" id="sv-feed">` + list.map((s, i) => {
+      const f = SV.fb[svKey(s)] || { v: "", notes: [] }, st = ST[s.state] || ["", ""];
+      return `<div class="sv-item" data-i="${i}"><div class="sv-frame">
+        <video playsinline loop preload="none" ${SV.muted ? "muted" : ""}></video>
+        <div class="sv-load">tap to load</div><div class="sv-flash"></div>
+        <button class="sv-chip sv-sound" data-sv="sound">${SV.muted ? "tap for sound" : "sound on"}</button>
+        <div class="sv-acts">
+          <button data-sv="up" class="${f.v === "up" ? "on" : ""}"><span class="ic">${IC.up}</span>like</button>
+          <button data-sv="down" class="down ${f.v === "down" ? "on" : ""}"><span class="ic">${IC.down}</span>dislike</button>
+          <button data-sv="note"><span class="ic">${IC.note}</span><span class="n">${(f.notes || []).length || "comment"}</span></button>
+          <button data-sv="info"><span class="ic">${IC.info}</span>script</button>
+        </div>
+        <div class="sv-meta"><div class="row"><span class="pill">${esc(s.series || "")}</span><span>${esc(s.day || "")}</span><span>${s.secs ? Math.round(s.secs) + " s" : ""}</span></div>
+          <div class="row"><span class="st ${st[1]}">${esc(st[0])}</span></div>
+          <h3>${esc(s.title)}</h3><button class="more" data-sv="info">description and script</button></div>
+        <div class="sv-bar" data-sv="seek"><i></i></div>
+      </div></div>`;
+    }).join("") + `</div>`;
+    const feed = $("#sv-feed");
+    if ("IntersectionObserver" in window) {
+      SV.obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && e.intersectionRatio > .6) svGo(+e.target.dataset.i); }),
+        { root: feed, threshold: [.6] });
+      el.querySelectorAll(".sv-item").forEach((it) => SV.obs.observe(it));
+    } else {
+      feed.addEventListener("scroll", () => svGo(Math.round(feed.scrollTop / Math.max(1, feed.clientHeight))));
+    }
+    const last = +(LS.get("ferrox.sv.i") || 0);
+    if (last > 0 && last < list.length) requestAnimationFrame(() => { const it = svItem(last); if (it) it.scrollIntoView(); });
+    SV.cur = -1; svTop();
+  }
+  function svItem(i) { return document.querySelector(`#sv-feed .sv-item[data-i="${i}"]`); }
+  function svLoad(i) {
+    const s = svList()[i], it = svItem(i); if (!s || !it) return Promise.resolve();
+    const v = it.querySelector("video"), ld = it.querySelector(".sv-load"), m = s.file && fmeta(s.file);
+    if (v.src) return Promise.resolve();
+    if (!m || ["missing", "toobig"].includes(m.kind)) { ld.textContent = "the video isn't on the page"; return Promise.resolve(); }
+    ld.textContent = "loading " + fsize(m.size) + "...";
+    return loadFile(s.file, "url", "video/mp4").then((u) => { v.src = u; ld.textContent = ""; }, () => { ld.textContent = "couldn't load it: tap to try again"; });
+  }
+  function svGo(i) {
+    if (tab !== "shorts" || i === SV.cur || i < 0 || i >= svList().length) return;
+    SV.cur = i; LS.set("ferrox.sv.i", String(i)); svTop();
+    document.querySelectorAll("#sv-feed video").forEach((v, k) => { if (k !== i) v.pause(); });
+    svLoad(i).then(() => {
+      const it = svItem(i), v = it && it.querySelector("video");
+      if (v && v.src && SV.cur === i && tab === "shorts") { v.muted = SV.muted; v.currentTime = 0; v.play().catch(() => {}); }
+    });
+    svLoad(i + 1);
+  }
+  function svWake() {
+    if (!SV.ticker) SV.ticker = setInterval(() => {
+      const it = svItem(SV.cur); if (!it) return;
+      const v = it.querySelector("video"), bar = it.querySelector(".sv-bar i");
+      if (v && v.duration) bar.style.width = (100 * v.currentTime / v.duration) + "%";
+    }, 100);
+    const it = svItem(SV.cur), v = it && it.querySelector("video");
+    if (v && v.src) v.play().catch(() => {});
+  }
+  function svSleep() {
+    clearInterval(SV.ticker); SV.ticker = 0;
+    document.querySelectorAll("#sv-feed video").forEach((v) => v.pause());
+  }
+  function svFlash(it, what) { const f = it.querySelector(".sv-flash"); f.innerHTML = IC[what]; f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 500); }
+  function svCloseSheet() { const d = $("#sv-dim"), s = $("#sv-sheet"); if (d) d.remove(); if (s) s.remove(); SV.sheet = null; }
+  function svOpenSheet(kind, i, keepT) {
+    svCloseSheet();
+    const s = svList()[i], f = svF(s), it = svItem(i), v = it && it.querySelector("video");
+    const t = keepT != null ? keepT : (v && v.src ? v.currentTime : null);
+    const dim = document.createElement("div"); dim.className = "sv-dim"; dim.id = "sv-dim"; dim.onclick = svCloseSheet;
+    const sh = document.createElement("div"); sh.className = "sv-sheet"; sh.id = "sv-sheet"; SV.sheet = { kind, i, t };
+    if (kind === "note") {
+      sh.innerHTML = `<h4>comment on ${esc(s.title)}</h4>
+        <textarea id="sv-text" placeholder="what to change: a word, the pace, a card, what ferrox does..."></textarea>
+        <div class="bar">${t != null ? `<label><input type="checkbox" id="sv-at" checked> at ${mmss(t)}</label>` : ""}
+          <span style="flex:1"></span><button class="btn" data-svs="close">close</button><button class="btn pri" data-svs="add">add</button></div>
+        <ul>${(f.notes || []).map((n, k) => `<li><b>${n.t != null ? mmss(n.t) : "-"}</b><span>${esc(n.text)}</span><button data-svs="del" data-k="${k}">remove</button></li>`).join("")}</ul>`;
+    } else {
+      sh.innerHTML = `<h4>${esc(s.title)}</h4><p style="color:var(--ash);font-weight:700;margin:0 0 8px">${esc(s.day || "")} · ${esc(s.series || "")} · ${esc(s.id)}</p>
+        <pre>${esc(s.desc || "(no description yet)")}</pre><h4 style="margin-top:12px">script</h4><pre>${esc(s.script || "")}</pre>
+        <div class="bar"><span style="flex:1"></span><button class="btn" data-svs="close">close</button></div>`;
+    }
+    document.body.append(dim, sh);
+    if (kind === "note") { const ta = $("#sv-text"); if (ta) setTimeout(() => ta.focus(), 50); }
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-svs]"); if (!b || !SV.sheet) return;
+    const i = SV.sheet.i, s = svList()[i], f = svF(s);
+    if (b.dataset.svs === "close") return svCloseSheet();
+    if (b.dataset.svs === "add") {
+      const txt = ($("#sv-text").value || "").trim(); if (!txt) return;
+      const at = $("#sv-at");
+      f.notes.push({ t: at && at.checked && SV.sheet.t != null ? Math.round(SV.sheet.t * 10) / 10 : null, text: txt });
+      svSave(); svOpenSheet("note", i, SV.sheet.t); svRefresh(i); return;
+    }
+    if (b.dataset.svs === "del") { f.notes.splice(+b.dataset.k, 1); svSave(); svOpenSheet("note", i, SV.sheet.t); svRefresh(i); }
+  });
+  function svRefresh(i) {
+    const s = svList()[i], f = SV.fb[svKey(s)] || { v: "", notes: [] }, it = svItem(i); if (!it) return;
+    it.querySelector('[data-sv="up"]').classList.toggle("on", f.v === "up");
+    it.querySelector('[data-sv="down"]').classList.toggle("on", f.v === "down");
+    it.querySelector('[data-sv="note"] .n').textContent = (f.notes || []).length || "comment";
+    svTop(); const bs = $("#b-shorts"), nr = svToReview(); bs.hidden = !nr; bs.textContent = nr;
+  }
+  $("#shorts").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-sv]"), it = e.target.closest(".sv-item");
+    if (b && b.dataset.sv === "copy") { const t = svText(); if (t) copyText(t, "copied: paste it into the chat with claude"); return; }
+    if (!it) return;
+    const i = +it.dataset.i, s = svList()[i], v = it.querySelector("video");
+    if (!b) {  // a tap on the video: sound on first, then play / pause
+      if (!v.src) { svLoad(i).then(() => { if (v.src) { v.muted = SV.muted; v.play().catch(() => {}); } }); return; }
+      if (SV.muted) {
+        SV.muted = false; document.querySelectorAll("#sv-feed video").forEach((x) => { x.muted = false; });
+        document.querySelectorAll(".sv-sound").forEach((x) => { x.textContent = "sound on"; }); v.play().catch(() => {}); return;
+      }
+      if (v.paused) { v.play().catch(() => {}); svFlash(it, "play"); } else { v.pause(); svFlash(it, "pause"); }
+      return;
+    }
+    const k = b.dataset.sv;
+    if (k === "sound") {
+      SV.muted = !SV.muted; document.querySelectorAll("#sv-feed video").forEach((x) => { x.muted = SV.muted; });
+      document.querySelectorAll(".sv-sound").forEach((x) => { x.textContent = SV.muted ? "tap for sound" : "sound on"; }); return;
+    }
+    if (k === "up" || k === "down") { const f = svF(s); f.v = f.v === k ? "" : k; svSave(); svRefresh(i); return; }
+    if (k === "note" || k === "info") { if (v && !v.paused) v.pause(); svOpenSheet(k, i); return; }
+    if (k === "seek" && v && v.duration) { const r = b.getBoundingClientRect(); v.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * v.duration; }
+  });
 
   // ---------- ferrox tab: the real 3d model to play with ----------
   // sprite sheets hold every frame in a grid; a stage shows one cell at a time (fast on a phone).
@@ -1566,6 +1799,7 @@
   $("#tab-board").addEventListener("click", () => setTab("board"));
   $("#tab-plan").addEventListener("click", () => setTab("plan"));
   $("#tab-files").addEventListener("click", () => setTab("files"));
+  $("#tab-shorts").addEventListener("click", () => setTab("shorts"));
   $("#plan").addEventListener("click", (e) => {
     const t = e.target.closest("[data-pv],[data-wk],[data-fs],[data-fb],[data-go],[data-series],[data-open],[data-copy],[data-more],[data-retry-lib]");
     if (!t) return;
