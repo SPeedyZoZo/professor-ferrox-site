@@ -920,7 +920,7 @@
   // and `python ferrox.py feedback` applies it (likes let a short upload, private; the rest is acted on).
   const SV = { fb: {}, muted: true, cur: -1, obs: null, sheet: null, ticker: 0 };
   try { SV.fb = JSON.parse(LS.get("ferrox.sv") || "{}") || {}; } catch (e) { SV.fb = {}; }
-  const svSave = () => LS.set("ferrox.sv", JSON.stringify(SV.fb));
+  const svSave = (key) => { LS.set("ferrox.sv", JSON.stringify(SV.fb)); if (key) fbMark(key); };
   const svList = () => (data && data.shorts) || [];
   const svKey = (s) => s.id + "@" + (s.ver || "");
   const svF = (s) => SV.fb[svKey(s)] || (SV.fb[svKey(s)] = { v: "", notes: [] });
@@ -952,8 +952,10 @@
   function svTop() {
     const el = $("#sv-top"); if (!el) return;
     const list = svList(), n = list.filter((s) => svHas(SV.fb[svKey(s)])).length;
+    const sync = { saving: "saving...", saved: "feedback saved", offline: "not saved yet: retrying", badkey: "key problem: tap" }[FB.state] || "connecting...";
     el.innerHTML = (list.length ? `<span class="sv-chip">${Math.max(1, SV.cur + 1)} / ${list.length}</span>` : "") +
-      (n ? `<button class="sv-chip copy" data-sv="copy">copy feedback (${n})</button>` : "");
+      (fbOn() ? `<button class="sv-chip${FB.state === "badkey" ? " copy" : ""}" data-sv="sync">${sync}</button>`
+        : `<button class="sv-chip" data-sv="sync">save to github</button>` + (n ? `<button class="sv-chip copy" data-sv="copy">copy feedback (${n})</button>` : ""));
   }
   function renderShorts() {
     const el = $("#shorts"); if (!el) return;
@@ -976,7 +978,7 @@
           <button data-sv="info"><span class="ic">${IC.info}</span>script</button>
         </div>
         <div class="sv-meta"><div class="row"><span class="pill">${esc(s.series || "")}</span><span>${esc(s.day || "")}</span><span>${s.secs ? Math.round(s.secs) + " s" : ""}</span></div>
-          <div class="row"><span class="st ${st[1]}">${esc(st[0])}</span></div>
+          <div class="row"><span class="st ${st[1]}">${esc(st[0])}</span><span class="rp" data-sv="note" style="color:#9fc9ff"></span></div>
           <h3>${esc(s.title)}</h3><button class="more" data-sv="info">description and script</button></div>
         <div class="sv-bar" data-sv="seek"><i></i></div>
       </div></div>`;
@@ -1020,6 +1022,7 @@
     }, 100);
     const it = svItem(SV.cur), v = it && it.querySelector("video");
     if (v && v.src) v.play().catch(() => {});
+    fbPull();
   }
   function svSleep() {
     clearInterval(SV.ticker); SV.ticker = 0;
@@ -1035,10 +1038,11 @@
     const sh = document.createElement("div"); sh.className = "sv-sheet"; sh.id = "sv-sheet"; SV.sheet = { kind, i, t };
     if (kind === "note") {
       sh.innerHTML = `<h4>comment on ${esc(s.title)}</h4>
-        <textarea id="sv-text" placeholder="what to change: a word, the pace, a card, what ferrox does..."></textarea>
-        <div class="bar">${t != null ? `<label><input type="checkbox" id="sv-at" checked> at ${mmss(t)}</label>` : ""}
+        <textarea id="sv-text" placeholder="what to change: a word, the pace, a card, what ferrox does... (tick pin to tie it to this moment)"></textarea>
+        <div class="bar">${t != null ? `<label title="tie this comment to the moment you paused at"><input type="checkbox" id="sv-at"> pin to ${mmss(t)}</label>` : ""}
           <span style="flex:1"></span><button class="btn" data-svs="close">close</button><button class="btn pri" data-svs="add">add</button></div>
-        <ul>${(f.notes || []).map((n, k) => `<li><b>${n.t != null ? mmss(n.t) : "-"}</b><span>${esc(n.text)}</span><button data-svs="del" data-k="${k}">remove</button></li>`).join("")}</ul>`;
+        <ul>${(f.notes || []).map((n, k) => `<li><b>${n.t != null ? mmss(n.t) : "general"}</b><span>${esc(n.text)}</span><button data-svs="del" data-k="${k}">remove</button></li>`).join("")}</ul>
+        ${FB.replies[svKey(s)] ? `<p style="margin:12px 0 0;background:var(--ink);border-left:3px solid var(--electric);border-radius:8px;padding:8px 10px;font-weight:700"><b style="color:var(--electric)">claude:</b> ${esc(FB.replies[svKey(s)].text)}</p>` : ""}`;
     } else {
       sh.innerHTML = `<h4>${esc(s.title)}</h4><p style="color:var(--ash);font-weight:700;margin:0 0 8px">${esc(s.day || "")} · ${esc(s.series || "")} · ${esc(s.id)}</p>
         <pre>${esc(s.desc || "(no description yet)")}</pre><h4 style="margin-top:12px">script</h4><pre>${esc(s.script || "")}</pre>
@@ -1055,20 +1059,22 @@
       const txt = ($("#sv-text").value || "").trim(); if (!txt) return;
       const at = $("#sv-at");
       f.notes.push({ t: at && at.checked && SV.sheet.t != null ? Math.round(SV.sheet.t * 10) / 10 : null, text: txt });
-      svSave(); svOpenSheet("note", i, SV.sheet.t); svRefresh(i); return;
+      svSave(svKey(s)); svOpenSheet("note", i, SV.sheet.t); svRefresh(i); return;
     }
-    if (b.dataset.svs === "del") { f.notes.splice(+b.dataset.k, 1); svSave(); svOpenSheet("note", i, SV.sheet.t); svRefresh(i); }
+    if (b.dataset.svs === "del") { f.notes.splice(+b.dataset.k, 1); svSave(svKey(s)); svOpenSheet("note", i, SV.sheet.t); svRefresh(i); }
   });
   function svRefresh(i) {
     const s = svList()[i], f = SV.fb[svKey(s)] || { v: "", notes: [] }, it = svItem(i); if (!it) return;
     it.querySelector('[data-sv="up"]').classList.toggle("on", f.v === "up");
     it.querySelector('[data-sv="down"]').classList.toggle("on", f.v === "down");
     it.querySelector('[data-sv="note"] .n').textContent = (f.notes || []).length || "comment";
+    const rp = it.querySelector(".rp"); if (rp) rp.textContent = FB.replies[svKey(s)] ? "claude replied: tap to read" : "";
     svTop(); const bs = $("#b-shorts"), nr = svToReview(); bs.hidden = !nr; bs.textContent = nr;
   }
   $("#shorts").addEventListener("click", (e) => {
     const b = e.target.closest("[data-sv]"), it = e.target.closest(".sv-item");
     if (b && b.dataset.sv === "copy") { const t = svText(); if (t) copyText(t, "copied: paste it into the chat with claude"); return; }
+    if (b && b.dataset.sv === "sync") { fbSheet(); return; }
     if (!it) return;
     const i = +it.dataset.i, s = svList()[i], v = it.querySelector("video");
     if (!b) {  // a tap on the video: sound on first, then play / pause
@@ -1085,10 +1091,110 @@
       SV.muted = !SV.muted; document.querySelectorAll("#sv-feed video").forEach((x) => { x.muted = SV.muted; });
       document.querySelectorAll(".sv-sound").forEach((x) => { x.textContent = SV.muted ? "tap for sound" : "sound on"; }); return;
     }
-    if (k === "up" || k === "down") { const f = svF(s); f.v = f.v === k ? "" : k; svSave(); svRefresh(i); return; }
+    if (k === "up" || k === "down") { const f = svF(s); f.v = f.v === k ? "" : k; svSave(svKey(s)); svRefresh(i); return; }
+    if (k === "sync") { fbSheet(); return; }
     if (k === "note" || k === "info") { if (v && !v.paused) v.pause(); svOpenSheet(k, i); return; }
     if (k === "seek" && v && v.duration) { const r = b.getBoundingClientRect(); v.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * v.duration; }
   });
+
+  // ---------- feedback sync (2026-12-04): every like, dislike and comment is saved straight to your private github
+  // repo (data.feedback_repo, reviews/<id>@<version>.json), which the pc reads with a git pull: no copying, no chat,
+  // nothing lost. The access key lives only on this phone (localStorage ferrox.fbtok); it's sent only to github.
+  // claude's replies come back the same way (replies/<id>@<version>.json) and show under your comments.
+  const FB = { tok: LS.get("ferrox.fbtok") || "", sha: {}, dirty: new Set(), state: "", timer: 0, replies: {}, pulled: false };
+  try { (JSON.parse(LS.get("ferrox.fbdirty") || "[]") || []).forEach((k) => FB.dirty.add(k)); } catch (e) {}
+  const fbRepo = () => (data && data.feedback_repo) || "";
+  const fbOn = () => !!(FB.tok && fbRepo());
+  const b64u = (str) => btoa(unescape(encodeURIComponent(str)));
+  const ub64 = (b) => decodeURIComponent(escape(atob(String(b).replace(/\s/g, ""))));
+  function gh(path, opt) {
+    opt = opt || {};
+    return fetch("https://api.github.com/repos/" + fbRepo() + "/contents/" + path, Object.assign({}, opt, {
+      cache: "no-store",
+      headers: { Authorization: "Bearer " + FB.tok, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" } }));
+  }
+  const fbPath = (dir, key) => dir + "/" + encodeURIComponent(key) + ".json";
+  function fbMark(key) {
+    if (!fbOn()) return;
+    FB.dirty.add(key); LS.set("ferrox.fbdirty", JSON.stringify([...FB.dirty]));
+    FB.state = "saving"; svTop(); clearTimeout(FB.timer); FB.timer = setTimeout(fbFlush, 1200);
+  }
+  async function fbPut(key) {
+    const s = svList().find((x) => svKey(x) === key), f = SV.fb[key];
+    if (!s || !f) return;
+    const path = fbPath("reviews", key);
+    const body = { id: s.id, ver: s.ver || "", title: s.title, date: s.date || "",
+      verdict: f.v === "up" ? "like" : f.v === "down" ? "dislike" : "", notes: f.notes || [], updated: new Date().toISOString() };
+    const send = (sha) => gh(path, { method: "PUT", body: JSON.stringify(Object.assign({ message: "feedback: " + s.id,
+      content: b64u(JSON.stringify(body, null, 1) + "\n") }, sha ? { sha } : {})) });
+    let sha = FB.sha[key];
+    if (sha === undefined) { const g = await gh(path); sha = g.ok ? (await g.json()).sha : null; }
+    let r = await send(sha);
+    if (r.status === 409 || r.status === 422) { const g = await gh(path); r = await send(g.ok ? (await g.json()).sha : null); }
+    if (r.status === 401 || r.status === 403) throw new Error("key");
+    if (!r.ok) throw new Error("http " + r.status);
+    FB.sha[key] = (await r.json()).content.sha;
+  }
+  async function fbFlush() {
+    if (!fbOn()) return;
+    if (!FB.dirty.size) { if (FB.state === "saving" || !FB.state) { FB.state = "saved"; svTop(); } return; }
+    try {
+      for (const k of [...FB.dirty]) { await fbPut(k); FB.dirty.delete(k); LS.set("ferrox.fbdirty", JSON.stringify([...FB.dirty])); }
+      FB.state = "saved";
+    } catch (e) { FB.state = e.message === "key" ? "badkey" : "offline"; }
+    svTop();
+  }
+  async function fbPull() {  // what you've saved from another phone, and claude's replies
+    if (!fbOn()) return;
+    const keys = new Set(svList().map(svKey));
+    for (const dir of ["reviews", "replies"]) {
+      let r; try { r = await gh(dir); } catch (e) { FB.state = "offline"; svTop(); return; }
+      if (r.status === 401 || r.status === 403) { FB.state = "badkey"; svTop(); return; }
+      if (!r.ok) continue;  // the folder doesn't exist yet
+      for (const it of await r.json()) {
+        const key = decodeURIComponent(it.name.replace(/\.json$/, ""));
+        if (!keys.has(key)) continue;
+        if (dir === "reviews") FB.sha[key] = it.sha;
+        if (dir === "reviews" && FB.dirty.has(key)) continue;  // this phone's change is newer: it's still to be sent
+        try {
+          const g = await gh(dir + "/" + it.name); if (!g.ok) continue;
+          const doc = JSON.parse(ub64((await g.json()).content));
+          if (dir === "replies") FB.replies[key] = doc;
+          else SV.fb[key] = { v: doc.verdict === "like" ? "up" : doc.verdict === "dislike" ? "down" : "", notes: doc.notes || [] };
+        } catch (e) {}
+      }
+    }
+    LS.set("ferrox.sv", JSON.stringify(SV.fb));
+    FB.pulled = true; if (!FB.state) FB.state = "saved";
+    svList().forEach((s, i) => svRefresh(i));
+    fbFlush();
+  }
+  function fbSheet() {
+    svCloseSheet();
+    const dim = document.createElement("div"); dim.className = "sv-dim"; dim.id = "sv-dim"; dim.onclick = svCloseSheet;
+    const sh = document.createElement("div"); sh.className = "sv-sheet"; sh.id = "sv-sheet"; SV.sheet = { kind: "sync", i: SV.cur };
+    sh.innerHTML = `<h4>saving your feedback</h4>
+      <p style="margin:0 0 10px;color:var(--ash);font-weight:700;line-height:1.45">${fbOn()
+        ? `on: every like, dislike and comment is saved to your private github repo <b>${esc(fbRepo())}</b> as you make it. claude reads it from there, so there's nothing to copy or paste.`
+        : `paste the access key you made for your <b>${esc(fbRepo() || "ferrox-feedback")}</b> repo (the steps are on the board). it's kept on this phone only, and only ever sent to github.`}</p>
+      ${FB.state === "badkey" ? `<p style="color:#f08a72;font-weight:800;margin:0 0 10px">github turned the key down (wrong, or expired). paste a new one.</p>` : ""}
+      <input id="fb-tok" type="password" autocomplete="off" placeholder="${fbOn() ? "paste a new key to replace it" : "github_pat_..."}"
+        style="width:100%;box-sizing:border-box;background:var(--ink);color:var(--bone);border:1px solid var(--slate);border-radius:12px;padding:10px;font:600 15px Nunito,sans-serif">
+      <div class="bar">${fbOn() ? `<button class="btn" data-svs="fbforget">forget the key</button>` : ""}<span style="flex:1"></span>
+        <button class="btn" data-svs="close">close</button><button class="btn pri" data-svs="fbsave">save</button></div>`;
+    document.body.append(dim, sh);
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-svs]"); if (!b || !SV.sheet || SV.sheet.kind !== "sync") return;
+    if (b.dataset.svs === "fbsave") {
+      const t = ($("#fb-tok").value || "").trim(); if (!t) return;
+      FB.tok = t; LS.set("ferrox.fbtok", t); FB.state = "saving"; svCloseSheet();
+      Object.keys(SV.fb).forEach((k) => { if (svHas(SV.fb[k])) FB.dirty.add(k); });  // send what's already here
+      fbPull(); toast("saved on this phone: your feedback now goes to github");
+    }
+    if (b.dataset.svs === "fbforget") { FB.tok = ""; LS.del("ferrox.fbtok"); FB.state = ""; svCloseSheet(); svTop(); }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && tab === "shorts") { if (FB.dirty.size) fbFlush(); } });
 
   // ---------- ferrox tab: the real 3d model to play with ----------
   // sprite sheets hold every frame in a grid; a stage shows one cell at a time (fast on a phone).
