@@ -135,6 +135,34 @@
   .need .nt { font-weight: 800; line-height: 1.35; display: block; }
   .need .since { display: block; color: var(--ash); font-size: 12px; font-weight: 800; margin-top: 2px; }
   .need:active .nt { color: var(--electric); }
+  /* your tasks (2026-12-06): one sentence each, the next one on top */
+  .tasks { margin-bottom: 16px; }
+  .hero { background: var(--graphite); border: 2px solid var(--electric); border-radius: 16px; padding: 14px 14px 6px; }
+  .hero.calm { border-color: var(--slate); padding-bottom: 14px; }
+  .hk { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 900; letter-spacing: .05em; color: var(--electric); }
+  .hk .hm { margin-left: auto; color: var(--ash); font-weight: 800; letter-spacing: 0; font-size: 12px; }
+  .ht { display: block; width: 100%; text-align: left; font: 600 20px/1.3 "Fredoka", "Nunito", sans-serif; color: var(--bone); margin: 8px 2px 12px; }
+  .hs { font-size: 12px; font-weight: 900; letter-spacing: .05em; color: var(--ash); margin: 0 2px 6px; }
+  .hero .chk { background: var(--ink); border: 1px solid var(--electric); border-radius: 12px; }
+  .hall { display: flex; align-items: center; justify-content: flex-end; gap: 2px; width: 100%; color: var(--ash); font-weight: 800; font-size: 13px; padding: 8px 2px; }
+  .hn { margin: 8px 2px 0; line-height: 1.45; font-weight: 700; } .hn b { color: var(--sand); }
+  .tl { margin-top: 12px; background: var(--deep); border: 1px solid var(--slate); border-radius: 14px; padding: 2px 12px; }
+  .tlh { font-size: 12px; font-weight: 900; letter-spacing: .06em; color: var(--ash); padding: 10px 2px 2px; }
+  .trow { display: grid; grid-template-columns: 26px 1fr 20px; gap: 10px; align-items: center; width: 100%; text-align: left; padding: 10px 0; border-top: 1px solid var(--slate); }
+  .tlh + .trow { border-top: 0; }
+  .trow .num { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--electric); color: var(--electric); display: grid; place-items: center; font-weight: 900; font-size: 13px; }
+  .trow .num.dim { border-color: var(--slate); }
+  .trow .num.ok { background: var(--moss); border-color: var(--moss); }
+  .trow .tt { display: block; font-weight: 800; line-height: 1.35; }
+  .tl.later .tt, .tl.ticked .tt { color: #b9b5ae; }
+  .trow .tm { display: block; color: var(--ash); font-size: 12px; font-weight: 800; margin-top: 2px; }
+  .trow:active .tt { color: var(--electric); }
+  .chk.nx { box-shadow: inset 3px 0 0 var(--electric); }
+  .chk .nxl { display: block; font-size: 11px; font-weight: 900; letter-spacing: .05em; color: var(--electric); margin-bottom: 2px; }
+  .col .sub { font-size: 12px; font-weight: 900; letter-spacing: .06em; color: var(--ash); margin: 16px 4px 0; }
+  .col.needs .card.later { border-color: var(--slate); }
+  .col.needs .card.later .t { color: #b9b5ae; }
+  .card .num { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--electric); color: var(--ink); font-size: 12px; font-weight: 900; margin-right: 6px; vertical-align: 1px; }
   .chev { color: var(--ash); display: grid; place-items: center; }
   .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 4px; padding: 0 16px 6px; }
   .chips::-webkit-scrollbar { display: none; }
@@ -811,20 +839,51 @@
     unread = new Set(ups.filter((u, i) => seen ? u.ts > seen : i === 0).map((u) => u.id));
     if (ups.length) LS.set("ferrox.seen", ups[0].ts);
   }
-  function needsHTML() {
-    const ns = data.needs_you || [];
-    if (!ns.length) return "";
-    return `<div class="needs"><h2>${ICON.bell("#2f9bff")} ${ns.length === 1 ? "1 thing needs you" : ns.length + " things need you"}</h2>` +
-      ns.map((a) => {
-        const [d, n] = stepCount(a);
-        const meta = [n ? `${d} of ${n} steps done` : "", a.since ? "since " + shortDate(a.since) : ""].filter(Boolean).join(" · ");
-        return `<button class="need" data-open="a:${esc(a.id)}"><span><span class="nt">${esc(a.title)}</span>${meta ? `<span class="since">${esc(meta)}</span>` : ""}</span><span class="chev">${ICON.chev}</span></button>`;
-      }).join("") + "</div>";
+  // ---------- your tasks (2026-12-06): one sentence each, in the order to do them, sized for 10 minutes. The one to do
+  // now sits on top with its next step and a tick box; tasks that open on a later date wait under "coming up".
+  const todayYmd = () => ymd(new Date());
+  const taskSteps = (a) => a.steps.length ? a.steps : [{ id: a.id + ":done", text: "tick this when it's done.", done: false, files: [] }];
+  const tickedAll = (a) => taskSteps(a).every(stepDone);
+  const isLater = (a) => !!(a.from && a.from > todayYmd());
+  const dayName = (s) => { const d = parse(s); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+  function taskLists() {
+    const open = data.needs_you || [];
+    const now = open.filter((a) => !isLater(a) && !tickedAll(a)).sort((x, y) => (x.optional ? 1 : 0) - (y.optional ? 1 : 0));
+    const later = open.filter((a) => isLater(a) && !tickedAll(a)).sort((x, y) => (x.from < y.from ? -1 : x.from > y.from ? 1 : 0));
+    return { now, later, ticked: open.filter(tickedAll) };
+  }
+  function boardBadge() { const bb = $("#b-board"), nu = taskLists().now.length; bb.hidden = !nu; bb.textContent = nu; }
+  const taskMeta = (a) => [a.mins ? a.mins + " min" : "", a.optional ? "optional" : "", a.by ? "by " + dayName(a.by) : ""].filter(Boolean).join(" · ");
+  function taskRow(a, num, kind) {
+    const st = taskSteps(a), d = st.filter(stepDone).length;
+    const meta = kind === "later" ? ["from " + dayName(a.from), taskMeta(a)].filter(Boolean).join(" · ")
+      : kind === "ticked" ? "all steps ticked" : [taskMeta(a), d ? `${d} of ${st.length} steps` : ""].filter(Boolean).join(" · ");
+    const badge = num ? `<span class="num">${num}</span>` : `<span class="num ${kind === "ticked" ? "ok" : "dim"}">${kind === "ticked" ? ICON.tick : ""}</span>`;
+    return `<button class="trow" data-open="a:${esc(a.id)}">${badge}<span><span class="tt">${esc(a.title)}</span>${meta ? `<span class="tm">${esc(meta)}</span>` : ""}</span><span class="chev">${ICON.chev}</span></button>`;
+  }
+  function tasksHTML() {
+    if (!data.needs_you) return "";
+    const { now, later, ticked } = taskLists();
+    let h = `<div class="tasks">`;
+    if (now.length) {
+      const a = now[0], st = taskSteps(a), i = st.findIndex((s) => !stepDone(s));
+      h += `<div class="hero"><div class="hk">${ICON.bell("#2f9bff")}<span>do this next</span><span class="hm">${esc(taskMeta(a))}</span></div>
+        <button class="ht" data-open="a:${esc(a.id)}">${esc(a.title)}</button>
+        <div class="hs">step ${i + 1} of ${st.length}</div>${checkRow(st[i], false, false, "")}
+        <button class="hall" data-open="a:${esc(a.id)}">all steps${a.files.length ? " and files" : ""}${ICON.chev}</button></div>`;
+    } else {
+      h += `<div class="hero calm"><div class="hk" style="color:var(--moss)">${ICON.check("#7d8a5a")}<span>nothing to do right now</span></div>` +
+        `<div class="hn">${later.length ? `the next task opens on <b>${esc(dayName(later[0].from))}</b>.` : "i'll put a task here when i need you."}</div></div>`;
+    }
+    if (now.length > 1) h += `<div class="tl"><div class="tlh">then</div>` + now.slice(1).map((a, i) => taskRow(a, i + 2, "now")).join("") + `</div>`;
+    if (later.length) h += `<div class="tl later"><div class="tlh">coming up</div>` + later.map((a) => taskRow(a, 0, "later")).join("") + `</div>`;
+    if (ticked.length) h += `<div class="tl ticked"><div class="tlh">ticked off · i'll confirm and move ${ticked.length === 1 ? "it" : "them"} to done</div>` + ticked.map((a) => taskRow(a, 0, "ticked")).join("") + `</div>`;
+    return h + `</div>`;
   }
   function renderInbox() {
     const ups = data.updates || [];
     const latestId = ups.length ? ups[0].id : null;
-    let h = needsHTML();
+    let h = tasksHTML();
     h += `<div class="chips">` + FILTERS.map(([id, label, fn]) => {
       const n = ups.filter(fn).length;
       return (id === "all" || n) ? `<button class="chip ${filter === id ? "on" : ""}" data-f="${id}">${label}<b>${n}</b></button>` : "";
@@ -858,13 +917,23 @@
     const all = pct(signed.length, ph.length);
     const card = (open, t, m, extra) => `<button class="card" data-open="${esc(open)}"><span class="t">${esc(t)}</span>${m ? `<span class="m">${esc(m)}</span>` : ""}${extra || ""}<span class="chev">${ICON.chev}</span></button>`;
     const mini = (d, n) => n ? `<span class="mini"><i style="width:${pct(d, n)}%"></i></span>` : "";
-    const col = (cls, title, colour, cards) => `<div class="col ${cls}"><h3 class="display"><i style="background:${colour}"></i>${title}<span class="n">${cards.length}</span></h3>${cards.length ? cards.join("") : '<div class="none">nothing here</div>'}</div>`;
+    const col = (cls, title, colour, cards) => { const n = cards.filter((c) => !c.startsWith('<div class="sub"')).length;
+      return `<div class="col ${cls}"><h3 class="display"><i style="background:${colour}"></i>${title}<span class="n">${n}</span></h3>${cards.length ? cards.join("") : '<div class="none">nothing here</div>'}</div>`; };
     const actionCard = (a, open) => {
       const [d, n] = stepCount(a);
       const when = open ? (a.since ? "since " + shortDate(a.since) : "") : (a.done ? "done " + shortDate(a.done) : "done");
       const nf = new Set(actionFiles(a)).size;
       return card("a:" + a.id, a.title, [when, n ? `${d} of ${n} steps` : "", nFiles(nf)].filter(Boolean).join(" · "), open ? mini(d, n) : "");
     };
+    const taskCard = (a, num, kind) => {
+      const st = taskSteps(a), d = st.filter(stepDone).length;
+      const m = kind === "later" ? ["from " + dayName(a.from), taskMeta(a)].filter(Boolean).join(" · ") : [taskMeta(a), `${d} of ${st.length} steps`].join(" · ");
+      return `<button class="card ${kind}" data-open="a:${esc(a.id)}"><span class="t">${num ? `<span class="num">${num}</span>` : ""}${esc(a.title)}</span><span class="m">${esc(m)}</span>${kind === "now" ? mini(d, st.length) : ""}<span class="chev">${ICON.chev}</span></button>`;
+    };
+    const tl = taskLists();
+    const todo = tl.now.map((a, i) => taskCard(a, i + 1, "now"))
+      .concat(tl.ticked.map((a) => taskCard(a, 0, "ticked")))
+      .concat(tl.later.length ? [`<div class="sub">coming up</div>`].concat(tl.later.map((a) => taskCard(a, 0, "later"))) : []);
     const phaseCard = (p, m, withBar) => {
       const d = p.items.filter((i) => i.done).length, n = p.items.length, g = groupOf("p" + p.num);
       return card("p:" + p.num, `phase ${p.num}: ${p.name}`, [m, withBar && n ? `${d} of ${n} done` : "", nFiles(g ? g.files.length : 0)].filter(Boolean).join(" · "),
@@ -872,7 +941,7 @@
     };
     let h = `<div class="progress"><div class="row">${cur ? `phase ${cur.num}: ${esc(cur.name)}` : "all phases signed off"}<span>${signed.length} of ${ph.length} signed off</span></div><div class="bar"><i style="width:${all}%"></i></div></div>`;
     h += `<div class="board">`;
-    h += col("needs", "needs you", "#2f9bff", (data.needs_you || []).map((a) => actionCard(a, true)));
+    h += col("needs", "to do", "#2f9bff", todo);
     h += col("doing", "in progress", "#cbb89d", active.map((p) => phaseCard(p, p.started ? "started " + shortDate(p.started) : p.status, true)));
     h += col("next", "up next", "#8c8f96", next.map((p) => phaseCard(p, "", false)));
     const done = signed.slice().reverse().map((p) => phaseCard(p, "signed off " + shortDate(p.signed), false))
@@ -900,7 +969,7 @@
     $("#title").textContent = tab;
     const ups = data.updates || [];
     $("#sub").textContent = "updated " + ago(data.generated);
-    const bi = $("#b-inbox"), bb = $("#b-board"), nu = (data.needs_you || []).length;
+    const bi = $("#b-inbox"), bb = $("#b-board"), nu = data.needs_you ? taskLists().now.length : 0;
     bi.hidden = !unread.size; bi.textContent = unread.size;
     bb.hidden = !nu; bb.textContent = nu;
     ["inbox", "board", "plan", "files", "ferrox", "shorts"].forEach((t) => { $("#" + t).hidden = tab !== t; $("#tab-" + t).classList.toggle("on", tab === t); });
@@ -1189,6 +1258,41 @@
     svList().forEach((s, i) => svRefresh(i));
     fbFlush();
   }
+  // your ticks go to the same repo (tasks/ticks.json), so claude sees what you've done (ferrox.py feedback prints them)
+  const TK = { sha: undefined, timer: 0, dirty: LS.get("ferrox.tkdirty") === "1" };
+  function tkMark() {
+    if (!fbOn()) return;
+    TK.dirty = true; LS.set("ferrox.tkdirty", "1"); clearTimeout(TK.timer); TK.timer = setTimeout(tkFlush, 1500);
+  }
+  async function tkFlush() {
+    if (!fbOn() || !TK.dirty) return;
+    const what = {};
+    (data.needs_you || []).forEach((a) => taskSteps(a).forEach((s) => { what[s.id] = a.title + " / " + s.text; }));
+    const body = { updated: new Date().toISOString(), ticks: Object.keys(ticks).map((id) => ({ id, at: new Date(ticks[id]).toISOString(), what: what[id] || "" })) };
+    const send = (sha) => gh("tasks/ticks.json", { method: "PUT", body: JSON.stringify(Object.assign({ message: "ticks",
+      content: b64u(JSON.stringify(body, null, 1) + "\n") }, sha ? { sha } : {})) });
+    try {
+      let sha = TK.sha;
+      if (sha === undefined) { const g = await gh("tasks/ticks.json"); sha = g.ok ? (await g.json()).sha : null; }
+      let r = await send(sha);
+      if (r.status === 409 || r.status === 422) { const g = await gh("tasks/ticks.json"); r = await send(g.ok ? (await g.json()).sha : null); }
+      if (!r.ok) return;
+      TK.sha = (await r.json()).content.sha; TK.dirty = false; LS.set("ferrox.tkdirty", "");
+    } catch (e) {}
+  }
+  async function tkPull() {  // ticks made on another phone (this phone's unsent ticks win)
+    if (!fbOn()) return;
+    if (TK.dirty) { tkFlush(); return; }
+    try {
+      const g = await gh("tasks/ticks.json"); if (!g.ok) return;
+      const j = await g.json(); TK.sha = j.sha;
+      const doc = JSON.parse(ub64(j.content)), got = {};
+      (doc.ticks || []).forEach((x) => { got[x.id] = Date.parse(x.at) || Date.now(); });
+      ticks = got; saveTicks(); renderBoard(); boardBadge();
+      const nb = $("#inbox .tasks"); if (nb) { nb.outerHTML = tasksHTML(); hydrate($("#inbox")); }
+      if (sheetKey) fillSheet(sheetKey);
+    } catch (e) {}
+  }
   function fbSheet() {
     svCloseSheet();
     const dim = document.createElement("div"); dim.className = "sv-dim"; dim.id = "sv-dim"; dim.onclick = svCloseSheet;
@@ -1210,7 +1314,7 @@
       const t = ($("#fb-tok").value || "").trim(); if (!t) return;
       FB.tok = t; LS.set("ferrox.fbtok", t); FB.state = "saving"; svCloseSheet();
       Object.keys(SV.fb).forEach((k) => { if (svHas(SV.fb[k])) FB.dirty.add(k); });  // send what's already here
-      fbPull(); toast("saved on this phone: your feedback now goes to github");
+      fbPull(); tkMark(); toast("saved on this phone: your feedback now goes to github");
     }
     if (b.dataset.svs === "fbforget") { FB.tok = ""; LS.del("ferrox.fbtok"); FB.state = ""; svCloseSheet(); svTop(); }
   });
@@ -1563,6 +1667,7 @@
   function showApp() {
     normalize(data); markUnread(); render();
     $("#lock").hidden = true; $("#app").hidden = false; window.scrollTo(0, 0);
+    tkPull();
   }
 
   // ---------- detail sheet ----------
@@ -1579,32 +1684,39 @@
     }
     return null;
   }
-  const checkRow = (s, on, locked, label) => `<div class="chk ${on ? "on" : ""} ${locked ? "locked" : ""}" role="checkbox" aria-checked="${on}" tabindex="0" data-step="${esc(s.id || "")}"><span class="box">${ICON.tick}</span><span class="tx">${inline(s.text)}${label ? `<span class="by">${label}</span>` : ""}${strip(s.files)}</span></div>`;
+  const checkRow = (s, on, locked, label, next) => `<div class="chk ${on ? "on" : ""} ${locked ? "locked" : ""} ${next ? "nx" : ""}" role="checkbox" aria-checked="${on}" tabindex="0" data-step="${esc(s.id || "")}"><span class="box">${ICON.tick}</span><span class="tx">${next ? `<span class="nxl">next</span>` : ""}${inline(s.text)}${label ? `<span class="by">${label}</span>` : ""}${strip(s.files)}</span></div>`;
   function actionSheet(f) {
-    const a = f.item, [d, n] = stepCount(a);
-    const head = { kicker: f.open ? "needs you" : "done", colour: f.open ? "#2f9bff" : "#7d8a5a", title: a.title };
+    const a = f.item;
+    if (!f.open) {  // done
+      let h = `<div class="pills"><span class="pill moss">${a.done ? "done " + esc(shortDate(a.done)) : "done"}</span>${a.phase != null ? `<span class="pill">phase ${a.phase}</span>` : ""}</div>`;
+      if (a.files.length) h += `<div class="sec"><span>attached</span><span class="cnt">${nFiles(a.files.length)}</span></div>${strip(a.files, "big")}`;
+      if (a.steps.length) h += `<div class="sec"><span>steps</span></div><div class="checks ro">` + a.steps.map((s) => checkRow(s, s.done, false, "")).join("") + `</div>`;
+      return [{ kicker: "done", colour: "#7d8a5a", title: a.title }, h + phaseLink(a)];
+    }
+    const tl = taskLists(), st = taskSteps(a), d = st.filter(stepDone).length, n = st.length;
+    const later = isLater(a), first = tl.now[0] === a, all = d === n;
+    const kicker = all ? "ticked off" : later ? "coming up" : first ? "do this next" : "to do";
     let h = `<div class="pills">`;
-    if (f.open && a.since) h += `<span class="pill electric">waiting since ${esc(shortDate(a.since))}</span>`;
-    if (!f.open) h += `<span class="pill moss">${a.done ? "done " + esc(shortDate(a.done)) : "done"}</span>`;
-    if (n) h += `<span class="pill">${d} of ${n} steps</span>`;
+    if (later) h += `<span class="pill">from ${esc(dayName(a.from))}</span>`;
+    if (a.mins) h += `<span class="pill electric">${a.mins} min</span>`;
+    if (a.optional) h += `<span class="pill">optional</span>`;
+    if (a.by) h += `<span class="pill">by ${esc(dayName(a.by))}</span>`;
+    if (a.phase != null) h += `<span class="pill">phase ${a.phase}</span>`;
     h += `</div>`;
-    if (a.detail) h += `<p class="lead">${inline(a.detail)}</p>`;
+    if (later) h += `<div class="note">this one opens on ${esc(dayName(a.from))}.</div>`;
     if (a.files.length) h += `<div class="sec"><span>attached</span><span class="cnt">${nFiles(a.files.length)}</span></div>${strip(a.files, "big")}`;
-    if (n) {
-      h += `<div class="sec"><span>${f.open ? "your steps" : "steps"}</span><span class="cnt">${d} of ${n}</span></div><div class="bar"><i style="width:${pct(d, n)}%"></i></div>`;
-      h += `<div class="checks${f.open ? "" : " ro"}">` + a.steps.map((s) => checkRow(s, stepDone(s), s.done && f.open, s.done && f.open ? "done (seen by ferrox)" : "")).join("") + `</div>`;
-      if (f.open && d === n) h += `<div class="note">all ticked. send your reply in chat so i can carry on.</div>`;
-      if (f.open) h += `<p class="fine">tap a step to tick it. ticks are saved on this phone only, so i don't see them: i pick things up from what you send in chat.</p>`;
-    } else if (f.open) {
-      h += `<p class="fine">no separate steps for this one. reply in chat when it's done.</p>`;
-    }
-    const pm = /\bphase (\d)\b/.exec(a.title + " " + (a.detail || ""));
-    const ph = pm && (data.phases || []).find((p) => String(p.num) === pm[1]);
-    if (ph) {
-      const pd = ph.items.filter((i) => i.done).length;
-      h += `<div class="sec"><span>part of</span></div><button class="linkbtn" style="border-color:var(--slate);background:var(--ink)" data-open="p:${ph.num}">${ICON.mark("#2f9bff")}<span>phase ${ph.num}: ${esc(ph.name)}<small>${ph.signed ? "signed off " + esc(shortDate(ph.signed)) : ph.items.length ? `${pd} of ${ph.items.length} delivered` : esc(ph.status)}</small></span><span class="chev">${ICON.chev}</span></button>`;
-    }
-    return [head, h];
+    const nx = st.findIndex((s) => !stepDone(s));
+    h += `<div class="sec"><span>your steps</span><span class="cnt">${d} of ${n}</span></div><div class="bar"><i style="width:${pct(d, n)}%"></i></div>`;
+    h += `<div class="checks">` + st.map((s, i) => checkRow(s, stepDone(s), s.done, s.done ? "done (seen by ferrox)" : "", i === nx)).join("") + `</div>`;
+    if (all) h += `<div class="note">${fbOn() ? "all ticked: i'll see it next time i read your feedback, and move it to done." : "all ticked: tell me in chat so i can move it to done."}</div>`;
+    h += `<p class="fine">tap a step to tick it. ${fbOn() ? "your ticks save to github with your likes, so i see them too." : "ticks stay on this phone until you turn on \"save to github\" in the shorts tab."}</p>`;
+    return [{ kicker, colour: all ? "#7d8a5a" : later ? "#8c8f96" : "#2f9bff", title: a.title }, h + phaseLink(a)];
+  }
+  function phaseLink(a) {
+    const ph = a.phase != null && (data.phases || []).find((p) => p.num === a.phase);
+    if (!ph) return "";
+    const pd = ph.items.filter((i) => i.done).length;
+    return `<div class="sec"><span>part of</span></div><button class="linkbtn" style="border-color:var(--slate);background:var(--ink)" data-open="p:${ph.num}">${ICON.mark("#2f9bff")}<span>phase ${ph.num}: ${esc(ph.name)}<small>${ph.signed ? "signed off " + esc(shortDate(ph.signed)) : ph.items.length ? `${pd} of ${ph.items.length} delivered` : esc(ph.status)}</small></span><span class="chev">${ICON.chev}</span></button>`;
   }
   function phaseSheet(p) {
     const st = phaseState(p), items = p.items, d = items.filter((i) => i.done).length, n = items.length;
@@ -1616,11 +1728,12 @@
     else if (st === "next") h += `<span class="pill">not started</span>`;
     h += `</div>`;
     if (p.goal) h += `<p class="lead">${inline(p.goal)}</p>`;
-    const mine = (data.needs_you || []).filter((a) => new RegExp("\\bphase " + p.num + "\\b").test(a.title + " " + a.detail));
-    mine.forEach((a) => {
-      const [ad, an] = stepCount(a);
-      h += `<div class="sec"><span>needs you</span></div><button class="linkbtn" data-open="a:${esc(a.id)}">${ICON.bell("#2f9bff")}<span>${esc(a.title)}<small>${an ? `${ad} of ${an} steps done` : "open"}</small></span><span class="chev">${ICON.chev}</span></button>`;
-    });
+    const tl = taskLists(), mine = (xs) => xs.filter((a) => a.phase === p.num);
+    const link = (a, later) => { const st = taskSteps(a), ad = st.filter(stepDone).length;
+      return `<button class="linkbtn" ${later ? 'style="border-color:var(--slate)"' : ""} data-open="a:${esc(a.id)}">${ICON.bell(later ? "#8c8f96" : "#2f9bff")}<span>${esc(a.title)}<small>${[later ? "from " + dayName(a.from) : "", taskMeta(a), `${ad} of ${st.length} steps`].filter(Boolean).join(" · ")}</small></span><span class="chev">${ICON.chev}</span></button>`; };
+    const nowP = mine(tl.now).concat(mine(tl.ticked)), laterP = mine(tl.later);
+    if (nowP.length) h += `<div class="sec"><span>to do</span></div>` + nowP.map((a) => link(a, false)).join("");
+    if (laterP.length) h += `<div class="sec"><span>coming up</span></div>` + laterP.map((a) => link(a, true)).join("");
     if (n) {
       h += `<div class="sec"><span>what it delivers</span><span class="cnt">${d} of ${n}</span></div>`;
       if (st === "doing") h += `<div class="bar"><i style="width:${pct(d, n)}%"></i></div>`;
@@ -1679,8 +1792,10 @@
     if (ticks[id]) delete ticks[id]; else ticks[id] = Date.now();
     saveTicks();
     if (navigator.vibrate) navigator.vibrate(10);
-    fillSheet(sheetKey); renderBoard();
-    const nb = $("#inbox .needs"); if (nb) nb.outerHTML = needsHTML();
+    if (sheetKey) fillSheet(sheetKey);
+    renderBoard(); boardBadge();
+    const nb = $("#inbox .tasks"); if (nb) { nb.outerHTML = tasksHTML(); hydrate($("#inbox")); }
+    tkMark();
   }
   let toastT = 0;
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 1800); }
@@ -1916,13 +2031,15 @@
   $("#inbox").addEventListener("click", (e) => {
     const chip = e.target.closest(".chip");
     if (chip) { filter = chip.dataset.f; renderInbox(); return; }
+    const cp = e.target.closest(".copy"); if (cp) { e.stopPropagation(); copyText(cp.dataset.copy); return; }
     const need = e.target.closest("[data-open]");
     if (need) { openSheet(need.dataset.open); return; }
+    const ck = e.target.closest(".chk[data-step]"); if (ck) { toggleStep(ck.dataset.step); return; }
     const m = e.target.closest(".mail");
     if (m) { m.classList.toggle("open"); if (m.classList.contains("unread")) { m.classList.replace("unread", "read"); unread.delete(m.dataset.id); renderChrome(); } }
   });
   $("#inbox").addEventListener("keydown", (e) => {
-    if (e.target.classList && e.target.classList.contains("mail") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.target.click(); }
+    if (e.target.classList && (e.target.classList.contains("mail") || e.target.classList.contains("chk")) && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.target.click(); }
   });
   const setTab = (t) => { tab = t; LS.set("ferrox.tab", t); renderChrome(); window.scrollTo(0, 0); };
   $("#tab-inbox").addEventListener("click", () => setTab("inbox"));
