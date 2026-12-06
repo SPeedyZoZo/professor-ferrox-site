@@ -1045,7 +1045,8 @@
         ${FB.replies[svKey(s)] ? `<p style="margin:12px 0 0;background:var(--ink);border-left:3px solid var(--electric);border-radius:8px;padding:8px 10px;font-weight:700"><b style="color:var(--electric)">claude:</b> ${esc(FB.replies[svKey(s)].text)}</p>` : ""}`;
     } else {
       sh.innerHTML = `<h4>${esc(s.title)}</h4><p style="color:var(--ash);font-weight:700;margin:0 0 8px">${esc(s.day || "")} · ${esc(s.series || "")} · ${esc(s.id)}</p>
-        <pre>${esc(s.desc || "(no description yet)")}</pre><h4 style="margin-top:12px">script</h4><pre>${esc(s.script || "")}</pre>
+        ${s.full ? `<div class="bar" style="flex-wrap:wrap;gap:8px;margin:0 0 10px"><button class="btn pri" data-svs="full">${SV.full && SV.full.id === s.id ? "ready: tap to save" : "save full-size video"}</button><button class="btn" data-svs="ctitle">copy title</button><button class="btn" data-svs="cdesc">copy description</button></div>` : ""}
+        <pre>${esc(s.desc || "(no description yet)")}</pre><h4 style="margin-top:12px">${s.series === "lore" ? "the story" : "script"}</h4><pre>${esc(s.script || "")}</pre>
         <div class="bar"><span style="flex:1"></span><button class="btn" data-svs="close">close</button></div>`;
     }
     document.body.append(dim, sh);
@@ -1055,6 +1056,9 @@
     const b = e.target.closest("[data-svs]"); if (!b || !SV.sheet) return;
     const i = SV.sheet.i, s = svList()[i], f = svF(s);
     if (b.dataset.svs === "close") return svCloseSheet();
+    if (b.dataset.svs === "ctitle") return copyText((s.yt && s.yt.title) || s.title, "title");
+    if (b.dataset.svs === "cdesc") return copyText((s.yt && s.yt.description) || "", "description");
+    if (b.dataset.svs === "full") return svSaveFull(s, i);
     if (b.dataset.svs === "add") {
       const txt = ($("#sv-text").value || "").trim(); if (!txt) return;
       const at = $("#sv-at");
@@ -1063,6 +1067,22 @@
     }
     if (b.dataset.svs === "del") { f.notes.splice(+b.dataset.k, 1); svSave(svKey(s)); svOpenSheet("note", i, SV.sheet.t); svRefresh(i); }
   });
+  // a lore short with a trending song is posted from the youtube app: save the full-size video to the phone. The
+  // first tap fetches and decrypts it (tens of mb), the second shares it: a share sheet needs a fresh tap
+  async function svSaveFull(s, i) {
+    if (SV.full && SV.full.id === s.id) {
+      const f = SV.full.file;
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) {} return; }
+      const u = URL.createObjectURL(f), a = document.createElement("a"); a.href = u; a.download = f.name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); return;
+    }
+    toast("getting the full-size video...");
+    try {
+      const buf = await fetchFile(s.full);
+      SV.full = { id: s.id, file: new File([buf], s.id + ".mp4", { type: "video/mp4" }) };
+      toast("ready: tap save again"); svOpenSheet("info", i);
+    } catch (e) { toast("couldn't get it: " + e.message); }
+  }
   function svRefresh(i) {
     const s = svList()[i], f = SV.fb[svKey(s)] || { v: "", notes: [] }, it = svItem(i); if (!it) return;
     it.querySelector('[data-sv="up"]').classList.toggle("on", f.v === "up");
@@ -1418,7 +1438,7 @@
     }
     const ser = P.series || [];
     if (ser.length) h += `<div class="sec"><span>the weekly rhythm</span><span class="cnt">one series a day</span></div><div class="pbox">` +
-      ser.map((s) => `<button class="rw" data-series="${esc(s.day)}"><span class="d">${esc(s.day)}</span><span>${stag(s.day)}<span class="x">${esc(s.pool)}</span></span><span class="n">${s.count ? s.count + " topics" : "recap"}</span></button>`).join("") + `</div>`;
+      ser.map((s) => `<button class="rw" data-series="${esc(s.day)}"><span class="d">${esc(s.day)}</span><span>${stag(s.day)}<span class="x">${esc(s.pool)}</span></span><span class="n">${s.count ? s.count + " topics" : s.day === "sun" ? "story" : "recap"}</span></button>`).join("") + `</div>`;
     const sh = P.shape || [];
     if (sh.length) {
       const end = Math.max(...sh.map((b) => b.to));
@@ -1441,9 +1461,13 @@
     let h = `<div class="chips">` + weeks.map((w) => `<button class="chip ${w === PL.week ? "on" : ""}" data-wk="${w}">week ${w}</button>`).join("") + `</div>`;
     const days = L.sched.filter((s) => s.week === PL.week).sort((a, b) => DAYORDER.indexOf(a.day) - DAYORDER.indexOf(b.day));
     const taught = days.map((s) => L.byId.get(s.topic)).filter(Boolean);
-    h += `<p class="wk-sum">${taught.length} new ${taught.length === 1 ? "short" : "shorts"}${days.some((s) => s.format === "recap") ? " and a recap" : ""}. tap one for the details.</p>`;
+    h += `<p class="wk-sum">${taught.length} new ${taught.length === 1 ? "short" : "shorts"}${days.some((s) => s.format === "recap") ? " and a recap" : ""}${days.some((s) => s.format === "lore") ? " and a lore short" : ""}. tap one for the details.</p>`;
     days.forEach((s) => {
       const t = L.byId.get(s.topic);
+      if (!t && s.format === "lore") {
+        h += `<div class="sc"><span class="d">${esc(s.day)}</span><span><span class="tp">${stag(s.day)}<span class="fmt">lore</span></span><span class="tt">a story about ferrox, no words</span><span class="nt">music, sound and picture only. each week a new tone and a choice that shapes the next ones</span></span><span></span></div>`;
+        return;
+      }
       if (!t) {
         h += `<div class="sc"><span class="d">${esc(s.day)}</span><span><span class="tp">${stag(s.day)}<span class="fmt">${esc(s.format)}</span></span><span class="tt">the week in 45 seconds</span>${taught.length ? `<ol>${taught.map((x) => `<li>${esc(x.title)}</li>`).join("")}</ol>` : ""}${s.note ? `<span class="nt">${esc(s.note)}</span>` : ""}</span><span></span></div>`;
         return;
