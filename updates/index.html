@@ -1223,6 +1223,7 @@
     if (r.status === 401 || r.status === 403) throw new Error("key");
     if (!r.ok) throw new Error("http " + r.status);
     FB.sha[key] = (await r.json()).content.sha;
+    actNote("review", { id: s.id, ver: s.ver || "", verdict: body.verdict, notes: body.notes.length });
   }
   async function fbFlush() {
     if (!fbOn()) return;
@@ -1278,6 +1279,7 @@
       if (r.status === 409 || r.status === 422) { const g = await gh("tasks/ticks.json"); r = await send(g.ok ? (await g.json()).sha : null); }
       if (!r.ok) return;
       TK.sha = (await r.json()).content.sha; TK.dirty = false; LS.set("ferrox.tkdirty", "");
+      actNote("ticks", { n: body.ticks.length });
     } catch (e) {}
   }
   async function tkPull() {  // ticks made on another phone (this phone's unsent ticks win)
@@ -1292,6 +1294,43 @@
       const nb = $("#inbox .tasks"); if (nb) { nb.outerHTML = tasksHTML(); hydrate($("#inbox")); }
       if (sheetKey) fillSheet(sheetKey);
     } catch (e) {}
+  }
+  // ---------- activity (2026-12-14): activity.json in the same repo says when the app was last opened and what
+  // changed in it (likes, dislikes, comments, ticks), so the daily check on the pc (python ferrox.py app-check) can
+  // tell at a glance whether you've used the app. An open counts at most once every 30 minutes. Events wait on this
+  // phone (localStorage ferrox.actq) until they're sent, so nothing is lost offline.
+  const ACT = { q: [], busy: false, timer: 0 };
+  try { ACT.q = JSON.parse(LS.get("ferrox.actq") || "[]") || []; } catch (e) { ACT.q = []; }
+  function actNote(kind, extra) {
+    if (!fbOn()) return;
+    if (kind === "open") {
+      if (Date.now() - (+(LS.get("ferrox.actopen") || 0)) < 30 * 60000) return;
+      LS.set("ferrox.actopen", String(Date.now()));
+    }
+    ACT.q.push(Object.assign({ at: new Date().toISOString(), kind }, extra || {}));
+    ACT.q = ACT.q.slice(-200); LS.set("ferrox.actq", JSON.stringify(ACT.q));
+    clearTimeout(ACT.timer); ACT.timer = setTimeout(actFlush, 2500);
+  }
+  async function actFlush() {
+    if (!fbOn() || ACT.busy || !ACT.q.length) return;
+    ACT.busy = true;
+    try {
+      for (let tries = 0; tries < 3; tries++) {
+        const g = await gh("activity.json");
+        if (g.status === 401 || g.status === 403) return;
+        let doc = {}, sha = null;
+        if (g.ok) { const j = await g.json(); sha = j.sha; try { doc = JSON.parse(ub64(j.content)) || {}; } catch (e) { doc = {}; } }
+        const sending = ACT.q.slice();
+        sending.forEach((e) => { if (e.kind === "open") doc.opened = e.at; else doc.changed = e.at; });
+        doc.events = (doc.events || []).concat(sending).slice(-300);
+        doc.updated = new Date().toISOString();
+        const r = await gh("activity.json", { method: "PUT", body: JSON.stringify(Object.assign({ message: "activity",
+          content: b64u(JSON.stringify(doc, null, 1) + "\n") }, sha ? { sha } : {})) });
+        if (r.ok) { ACT.q = ACT.q.slice(sending.length); LS.set("ferrox.actq", JSON.stringify(ACT.q)); break; }
+        if (r.status !== 409 && r.status !== 422) break;
+      }
+    } catch (e) {}
+    finally { ACT.busy = false; if (ACT.q.length && fbOn()) { clearTimeout(ACT.timer); ACT.timer = setTimeout(actFlush, 60000); } }
   }
   function fbSheet() {
     svCloseSheet();
@@ -1667,7 +1706,7 @@
   function showApp() {
     normalize(data); markUnread(); render();
     $("#lock").hidden = true; $("#app").hidden = false; window.scrollTo(0, 0);
-    tkPull();
+    tkPull(); actNote("open"); actFlush();
   }
 
   // ---------- detail sheet ----------
@@ -2101,6 +2140,7 @@
   $("#refresh").addEventListener("click", () => refresh(false));
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && key && Date.now() - lastFetch > 60000) refresh(true);
+    if (document.visibilityState === "visible" && key) actNote("open");
   });
 
   // ---------- start ----------
