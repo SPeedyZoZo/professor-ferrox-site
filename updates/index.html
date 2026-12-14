@@ -1567,7 +1567,7 @@
     const av = P.brand && P.brand.avatar && fmeta(P.brand.avatar);
     let h = `<div class="pl-hero"><span class="pic">${av ? `<img data-t="${esc(av.thumb)}" data-m="${esc(av.tmime)}" alt="">` : ""}</span>
       <div><h2 class="display">professor ferrox</h2><p>${esc(P.promise || "a cat in round glasses acts out computer science.")}</p></div>
-      <div class="pills"><span class="pill electric">one short a day</span><span class="pill">under a minute</span><span class="pill">${boards.length} exam boards</span><span class="pill">ferrox never speaks</span></div></div>`;
+      <div class="pills"><span class="pill electric">one short a day</span><span class="pill">explained properly</span><span class="pill">${boards.length} exam boards</span><span class="pill">ferrox never speaks</span></div></div>`;
     const stat = (n, l, go) => `<button class="stat" data-go="${go}"><b>${esc(n)}</b><span>${esc(l)}</span></button>`;
     h += `<div class="stats">` + stat(c.topics || 0, "topics mapped", "topics") + stat(c.weeks || 0, "weeks planned", "schedule") +
       stat(boards.length, "exam boards", "topics") + stat(`${signed}/${ph.length}`, "phases signed off", "tab:board") +
