@@ -61,6 +61,8 @@ ul { padding-left: 1.2em; }
   font-size: .85rem; font-weight: 700; color: var(--ash);
 }
 .soon i { width: 8px; height: 8px; border-radius: 50%; background: var(--electric); animation: pulse 2.4s ease-in-out infinite; }
+a.soon { text-decoration: none; }
+a.soon:hover { color: var(--bone); border-color: var(--electric); }
 @keyframes pulse { 50% { opacity: .35; } }
 
 /* hero */
@@ -76,6 +78,9 @@ ul { padding-left: 1.2em; }
 .where { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 8px; margin: 0 0 24px; font-size: .9rem; }
 .where span { color: var(--ash); }
 .where b { font-weight: 700; border: 1px solid var(--slate); background: var(--graphite); border-radius: 999px; padding: 3px 11px; }
+.where a { text-decoration: none; color: var(--bone); }
+.where a b { border-color: var(--electric); }
+.where a:hover b { background: var(--electric); color: var(--ink); }
 .btn {
   display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px;
   border-radius: 999px; background: var(--electric); color: var(--ink);
