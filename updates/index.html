@@ -1696,7 +1696,9 @@
   function planYoutube() {
     const C = data.channel;
     if (!C) return `<div class="empty">no youtube numbers yet: they arrive with the morning report.</div>`;
-    const A = C.analytics, T = A ? A.totals : null, AV = (A && A.videos) || {}, RET = (A && A.retention) || {};
+    // connected but empty = youtube hasn't processed the first days yet (it runs 2-3 days behind): treat as not in yet
+    const A0 = C.analytics, pending = !!A0 && !(A0.daily && A0.daily.length) && !(A0.totals && A0.totals.views);
+    const A = pending ? null : A0, T = A ? A.totals : null, AV = (A && A.videos) || {}, RET = (A && A.retention) || {};
     const pub = (C.videos || []).filter((v) => v.status === "public").slice().reverse();
     const sched = (C.videos || []).filter((v) => v.status === "scheduled");
     const tile = (n, l, d) => `<div class="stat"><b>${esc(n)}</b><span>${esc(l)}</span>${d == null ? "" : `<span class="dl ${d > 0 ? "" : d < 0 ? "dn" : "flat"}">${d > 0 ? "+" : ""}${esc(nfmt(d))}${d < 0 ? "" : ""}</span>`}</div>`;
@@ -1705,7 +1707,8 @@
       (T ? tile(mins(T.minutes), "watched") + tile(T.avg_pct ? Math.round(T.avg_pct) + "%" : "–", "of each short, on average") +
         tile(nfmt(T.engaged || T.views), "engaged views") + tile(nfmt(T.likes), "likes")
         : tile(pub.length, "shorts public") + tile(nfmt(pub.reduce((a, v) => a + v.likes, 0)), "likes") + tile(sched.length, "scheduled")) + `</div>`;
-    if (!A) h += `<div class="yt-note"><b>watch time, how much of each short people watch, and where viewers come from</b> show up here once you've given read-only youtube analytics access at the pc (it's a task on your board). until then these are youtube's public counts.</div>`;
+    if (pending) h += `<div class="yt-note"><b>youtube analytics is connected.</b> its figures run two to three days behind the public counts, so watch time, how much of each short people watch and where viewers come from appear here once youtube has caught up. until then these are youtube's public counts.</div>`;
+    else if (!A) h += `<div class="yt-note"><b>watch time, how much of each short people watch, and where viewers come from</b> show up here once you've given read-only youtube analytics access at the pc (it's a task on your board). until then these are youtube's public counts.</div>`;
     else if (C.analytics_stale) h += `<div class="yt-note">the analytics part couldn't be refreshed (${esc(C.analytics_note)}), so it's from ${esc(dayLabel(C.analytics_stale))}.</div>`;
     // views by day: the analytics api's own days, or (before that) the change between the app's daily refreshes
     let days = [];
