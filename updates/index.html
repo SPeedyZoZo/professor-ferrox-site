@@ -137,6 +137,24 @@
   .need:active .nt { color: var(--electric); }
   /* your tasks (2026-12-06): one sentence each, the next one on top */
   .tasks { margin-bottom: 16px; }
+  /* the holiday calendar (2026-12-15): every day you're away, coloured by whether its short is ready */
+  .hol { background: var(--graphite); border: 1px solid var(--slate); border-radius: 16px; padding: 12px 12px 10px; margin-bottom: 16px; }
+  .hol .hh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-family: "Fredoka", "Nunito", sans-serif; font-size: 17px; }
+  .hol .hh b { color: var(--moss); font-weight: 600; }
+  .hol .hc { color: var(--ash); font-size: 13px; margin: 2px 0 10px; }
+  .hol .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .hol .dw { text-align: center; color: var(--ash); font-size: 11px; }
+  .hol .dc { border-radius: 9px; padding: 5px 0 4px; text-align: center; font-size: 14px; font-weight: 800; background: var(--ink); border: 2px solid var(--slate); color: var(--ash); }
+  .hol .dc small { display: block; font-size: 9px; font-weight: 700; letter-spacing: .02em; }
+  .hol .ok { border-color: var(--moss); color: var(--bone); background: #7d8a5a33; }
+  .hol .liked, .hol .phone { border-color: var(--moss); color: var(--bone); border-style: dashed; }
+  .hol .you { border-color: var(--electric); color: var(--bone); background: #2f9bff26; }
+  .hol .redo { border-color: var(--sand); color: var(--bone); }
+  .hol .empty { border-color: var(--brick); color: var(--brick); }
+  .hol .leg { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--ash); font-size: 12px; margin: 10px 0 4px; }
+  .hol .leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; border: 2px solid; }
+  .hol .todo { margin-top: 8px; font-size: 13.5px; line-height: 1.45; }
+  .hol .todo div { display: flex; gap: 8px; } .hol .todo span:first-child { color: var(--ash); min-width: 74px; }
   .hero { background: var(--graphite); border: 2px solid var(--electric); border-radius: 16px; padding: 14px 14px 6px; }
   .hero.calm { border-color: var(--slate); padding-bottom: 14px; }
   .hk { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 900; letter-spacing: .05em; color: var(--electric); }
@@ -926,10 +944,26 @@
     if (ticked.length) h += `<div class="tl ticked"><div class="tlh">ticked off · i'll confirm and move ${ticked.length === 1 ? "it" : "them"} to done</div>` + ticked.map((a) => taskRow(a, 0, "ticked")).join("") + `</div>`;
     return h + `</div>`;
   }
+  // the holiday calendar (2026-12-15): 21 dec - 17 jan, one cell a day, coloured by its short's state
+  const HOLST = { ok: ["on youtube", "var(--moss)"], liked: ["liked: uploads tonight", "var(--moss)"], phone: ["post from your phone", "var(--moss)"],
+    you: ["waiting for your review", "var(--electric)"], redo: ["being changed", "var(--sand)"], making: ["being made", "var(--slate)"], empty: ["nothing yet", "var(--brick)"] };
+  function holidayHTML() {
+    const H = data.holiday; if (!H || !H.days) return "";
+    const n = H.days.length, ready = (H.counts.ok || 0) + (H.counts.liked || 0) + (H.counts.phone || 0);
+    let h = `<div class="hol"><div class="hh"><span>while you're away</span><span><b>${ready}</b> of ${n} days ready</span></div>` +
+      `<div class="hc">${esc(H.days[0].d + " " + H.days[0].mon)} to ${esc(H.days[n - 1].d + " " + H.days[n - 1].mon)}. the pc goes off on 21 dec, so everything is scheduled before then.</div><div class="grid">` +
+      ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((d) => `<div class="dw">${d}</div>`).join("") +
+      H.days.map((d) => `<div class="dc ${esc(d.st)}" title="${esc(d.title)}">${d.d}<small>${d.d === 1 || d === H.days[0] ? esc(d.mon) : "&nbsp;"}</small></div>`).join("") + `</div>`;
+    h += `<div class="leg">` + Object.entries(HOLST).filter(([k]) => H.counts[k]).map(([k, [l, c]]) => `<span><i style="border-color:${c}"></i>${l} (${H.counts[k]})</span>`).join("") + `</div>`;
+    const need = H.days.filter((d) => d.st === "you" || d.st === "redo" || d.st === "empty" || d.st === "phone");
+    if (need.length) h += `<div class="todo">` + need.slice(0, 12).map((d) => `<div><span>${esc(d.dow + " " + d.d + " " + d.mon)}</span><span>${esc(d.title || (d.dow === "sun" ? "lore episode" : "the day's short"))}: ${esc(HOLST[d.st][0])}</span></div>`).join("") +
+      (need.length > 12 ? `<div><span></span><span>and ${need.length - 12} more</span></div>` : "") + `</div>`;
+    return h + `</div>`;
+  }
   function renderInbox() {
     const ups = data.updates || [];
     const latestId = ups.length ? ups[0].id : null;
-    let h = tasksHTML();
+    let h = tasksHTML() + holidayHTML();
     h += `<div class="chips">` + FILTERS.map(([id, label, fn]) => {
       const n = ups.filter(fn).length;
       return (id === "all" || n) ? `<button class="chip ${filter === id ? "on" : ""}" data-f="${id}">${label}<b>${n}</b></button>` : "";
