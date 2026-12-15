@@ -419,9 +419,9 @@
   .fx-fb pre.none { color: var(--ash); }
 
   /* ---------- plan tab: the channel, schedule, topics, brand, docs ---------- */
-  .chips.pl-views { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; overflow: visible; margin: 0 0 12px; padding: 3px;
+  .chips.pl-views { display: flex; gap: 3px; overflow: visible; margin: 0 0 12px; padding: 3px;
     background: var(--graphite); border: 1px solid var(--slate); border-radius: 13px; }
-  .pl-views .chip { padding: 8px 0; border: 0; border-radius: 10px; background: none; font-size: 13px; min-width: 0; }
+  .pl-views .chip { flex: 1 1 auto; padding: 8px 4px; border: 0; border-radius: 10px; background: none; font-size: 13px; min-width: 0; }
   .pl-views .chip.on { background: var(--bone); color: var(--ink); }
   @media (max-width: 359px) { .pl-views .chip { font-size: 12px; letter-spacing: -.02em; } .stat b { font-size: 23px; } }
   .pl-hero { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center; background: var(--graphite);
@@ -474,6 +474,50 @@
   .who { display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: .03em; border-radius: 6px; padding: 0 7px; line-height: 1.6; color: var(--ink); }
   .cyc .rw { grid-template-columns: 1fr; gap: 2px; }
   .cyc .top { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+  /* plan tab: youtube (2026-12-15). one series per chart, in the brand's electric blue (checked against graphite);
+     bars 4px rounded at the data end and square at the baseline; text stays in the text colours */
+  .stat .dl { display: block; font-size: 12px; font-weight: 900; color: #a9b58a; margin-top: 2px; }
+  .stat .dl.dn { color: #d9a08f; } .stat .dl.flat { color: var(--ash); }
+  .yt-card { background: var(--graphite); border: 1px solid var(--slate); border-radius: 16px; padding: 12px 14px; }
+  .yt-card h3 { margin: 0 0 8px; font-size: 13px; font-weight: 900; color: var(--bone); }
+  .yt-card .fine { margin: 6px 0 0; }
+  .yt-chart { position: relative; touch-action: pan-y; }
+  .yt-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .yt-chart text { fill: var(--ash); font: 800 10px "Nunito", sans-serif; }
+  .yt-chart text.val { fill: var(--bone); font-size: 11px; }
+  .yt-tip { position: absolute; z-index: 5; pointer-events: none; background: var(--bone); color: var(--ink); font-size: 12px; font-weight: 800;
+    line-height: 1.35; padding: 6px 9px; border-radius: 9px; white-space: nowrap; transform: translate(-50%, calc(-100% - 8px));
+    box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+  .yt-note { background: rgba(47,155,255,.08); border: 1px solid rgba(47,155,255,.45); border-radius: 14px; padding: 11px 13px;
+    font-size: 13px; line-height: 1.45; margin-top: 10px; }
+  .yt-note b { color: var(--electric); }
+  .yt-v + .yt-v { border-top: 1px solid var(--slate); }
+  .yt-v summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 11px 14px; }
+  .yt-v summary::-webkit-details-marker { display: none; }
+  .yt-v[open] summary { background: #202126; }
+  .yt-v .tt { font-weight: 800; line-height: 1.35; }
+  .yt-v .dt { display: block; color: var(--ash); font-size: 12px; font-weight: 800; margin-top: 1px; }
+  .yt-v .n { font: 600 19px/1.15 "Fredoka", sans-serif; color: var(--sand); text-align: right; white-space: nowrap; }
+  .yt-v .n small { display: block; font: 800 11px "Nunito", sans-serif; color: var(--ash); }
+  .yt-v .ytbody { padding: 4px 14px 14px; }
+  .yt-meter { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; color: var(--ash); margin-top: 5px; }
+  .yt-meter i { flex: 1; height: 8px; border-radius: 4px; background: rgba(47,155,255,.2); position: relative; overflow: hidden; }
+  .yt-meter i b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--electric); }
+  .yt-facts { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ash); margin: 8px 0 0; }
+  .yt-facts b { color: var(--bone); font-weight: 800; }
+  .yt-open { display: inline-block; margin-top: 10px; font-weight: 900; font-size: 13px; color: var(--electric); text-decoration: none; }
+  .yt-tr { display: grid; grid-template-columns: 118px 1fr; gap: 10px; align-items: center; padding: 4px 0; font-size: 13px; }
+  .yt-tr .ytb { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .yt-tr .ytb i { height: 12px; border-radius: 0 4px 4px 0; background: var(--electric); min-width: 3px; }
+  .yt-tr .ytb span { color: var(--bone); font-weight: 800; font-size: 12px; white-space: nowrap; }
+  .yt-com { padding: 10px 14px; font-size: 14px; line-height: 1.45; }
+  .yt-com + .yt-com { border-top: 1px solid var(--slate); }
+  .yt-com .dt { display: block; color: var(--ash); font-size: 12px; font-weight: 800; margin-bottom: 2px; }
+  .yt-tbl summary { color: var(--ash); font-size: 12px; font-weight: 900; cursor: pointer; margin-top: 8px; }
+  .yt-tbl table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  .yt-tbl th { color: var(--ash); font-weight: 900; text-align: right; padding: 3px 4px; }
+  .yt-tbl td { text-align: right; padding: 3px 4px; border-top: 1px solid var(--slate); }
+  .yt-tbl th:first-child, .yt-tbl td:first-child { text-align: left; }
   /* schedule */
   .sc { display: grid; grid-template-columns: 40px 1fr 18px; gap: 10px; align-items: start; width: 100%; text-align: left;
     padding: 12px 12px 12px 14px; background: var(--graphite); border: 1px solid var(--slate); border-radius: 14px; margin-top: 8px; }
@@ -1496,7 +1540,7 @@
 
   // ---------- plan tab: the channel at a glance, the schedule, every topic, the brand kit, the docs ----------
   // the topic library is its own encrypted file, fetched the first time a view needs it, so unlocking stays quick.
-  const PV = [["overview", "overview"], ["schedule", "schedule"], ["topics", "topics"], ["brand", "brand"], ["docs", "docs"]];
+  const PV = [["overview", "overview"], ["youtube", "youtube"], ["schedule", "schedule"], ["topics", "topics"], ["brand", "brand"], ["docs", "docs"]];
   const PL = { view: PV.some((v) => v[0] === LS.get("ferrox.pv")) ? LS.get("ferrox.pv") : "overview",
     week: +LS.get("ferrox.wk") || 1, q: "", series: "all", board: "any", shown: 60,
     lib: null, libId: null, loading: false, failed: false, fonts: false };
@@ -1554,7 +1598,7 @@
       if (tab === "plan") ensureLib();
       return;
     }
-    h += ({ overview: planOverview, schedule: planSchedule, topics: planTopics, brand: planBrand, docs: planDocs }[PL.view] || planOverview)();
+    h += ({ overview: planOverview, youtube: planYoutube, schedule: planSchedule, topics: planTopics, brand: planBrand, docs: planDocs }[PL.view] || planOverview)();
     el.innerHTML = h;
     if (PL.view === "topics") drawTopics();
     if (PL.view === "brand") loadFonts();
@@ -1569,7 +1613,11 @@
       <div><h2 class="display">professor ferrox</h2><p>${esc(P.promise || "a cat in round glasses acts out computer science.")}</p></div>
       <div class="pills"><span class="pill electric">one short a day</span><span class="pill">explained properly</span><span class="pill">${boards.length} exam boards</span><span class="pill">ferrox never speaks</span></div></div>`;
     const stat = (n, l, go) => `<button class="stat" data-go="${go}"><b>${esc(n)}</b><span>${esc(l)}</span></button>`;
-    h += `<div class="stats">` + stat(c.topics || 0, "topics mapped", "topics") + stat(c.weeks || 0, "weeks planned", "schedule") +
+    const CH = data.channel;
+    if (CH) h += `<div class="sec"><span>on youtube</span><span class="cnt">updated ${esc(dayLabel(CH.at))} ${esc(hhmm(CH.at))}</span></div><div class="stats" style="margin-top:0">` +
+      stat(nfmt(CH.subscribers), "subscribers", "youtube") + stat(nfmt(CH.views), "views", "youtube") +
+      stat((CH.videos || []).filter((v) => v.status === "public").length, "shorts public", "youtube") + `</div><div class="sec"><span>the plan</span></div>`;
+    h += `<div class="stats"${CH ? ' style="margin-top:0"' : ""}>` + stat(c.topics || 0, "topics mapped", "topics") + stat(c.weeks || 0, "weeks planned", "schedule") +
       stat(boards.length, "exam boards", "topics") + stat(`${signed}/${ph.length}`, "phases signed off", "tab:board") +
       stat((F.moves || []).length, "moves ready", "tab:ferrox") + stat((F.demos || []).length, "demon­strations", "tab:ferrox") + `</div>`;
     if (ph.length) {
@@ -1596,6 +1644,116 @@
       cy.map((s) => `<div class="rw"><span class="top"><span class="who" style="background:${WHO_C[s.who] || "#8c8f96"}">${esc(s.who)}</span>${esc(s.when)}</span><span class="x" style="color:var(--bone);font-size:14px">${esc(s.what)}</span></div>`).join("") +
       `</div><p class="fine">the weekly jobs switch on in phase 6. the morning report already runs.</p>`;
     return h;
+  }
+  // ---------- plan: youtube (2026-12-15). tools/analytics.py fills data.channel: the data api's counts always, and
+  // the analytics api's watch time, % viewed, retention and traffic once read-only access is approved at the pc ----------
+  const nfmt = (n) => { n = Math.round(+n || 0); if (n < 10000) return n.toLocaleString("en-GB");
+    return n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "m" : (n / 1e3).toFixed(n < 1e5 ? 1 : 0).replace(/\.0$/, "") + "k"; };
+  const mins = (m) => { m = +m || 0; if (m < 1) return Math.round(m * 60) + " s"; if (m < 90) return Math.round(m) + " min";
+    return (m / 60).toFixed(m < 600 ? 1 : 0).replace(/\.0$/, "") + " h"; };
+  const msec = (s) => { s = Math.round(+s || 0); return s < 60 ? s + " s" : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  const ytDay = (iso) => { const d = parse(iso); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+  const TRAFFIC = { SHORTS: "shorts feed", SUBSCRIBER: "subscriptions", YT_SEARCH: "youtube search", YT_CHANNEL: "the channel page",
+    RELATED_VIDEO: "suggested videos", PLAYLIST: "playlists", NOTIFICATION: "notifications", EXT_URL: "other websites",
+    NO_LINK_OTHER: "direct or unknown", NO_LINK_EMBEDDED: "embedded", YT_OTHER_PAGE: "other youtube pages", HASHTAGS: "hashtags",
+    SHORTS_CONTENT_LINKS: "links in shorts", SOUND_PAGE: "sound pages", END_SCREEN: "end screens", VIDEO_REMIXES: "remixes" };
+  const niceTop = (m) => { const p = Math.pow(10, Math.floor(Math.log10(Math.max(m, 1)))); return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map((k) => k * p).find((v) => v >= m) || m; };
+  function ytColumns(rows, label) {  // rows: [label, value, tooltip]; one series, so no legend
+    const W = 320, H = 150, L = 30, R = 8, T = 18, B = 20, pw = W - L - R, ph = H - T - B;
+    const top = niceTop(Math.max(1, ...rows.map((r) => r[1]))), band = pw / rows.length, bw = Math.max(2, Math.min(24, band - 2));
+    const y = (v) => T + ph - v / top * ph;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">`;
+    [0, top / 2, top].forEach((t) => { s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#2a2c31" stroke-width="1"/><text x="${L - 5}" y="${y(t) + 3}" text-anchor="end">${nfmt(t)}</text>`; });
+    const iMax = rows.reduce((b, r, i) => (r[1] > rows[b][1] ? i : b), 0), iLast = rows.length - 1;
+    rows.forEach((r, i) => {
+      const x = L + i * band + (band - bw) / 2, h = r[1] / top * ph, yt = T + ph - h, rr = Math.min(4, h, bw / 2);
+      if (h > 0) s += `<path d="M${x},${T + ph}V${yt + rr}Q${x},${yt} ${x + rr},${yt}H${x + bw - rr}Q${x + bw},${yt} ${x + bw},${yt + rr}V${T + ph}Z" fill="#2f9bff"/>`;
+      if ((i === iLast || i === iMax) && r[1] > 0) s += `<text class="val" x="${x + bw / 2}" y="${yt - 5}" text-anchor="middle">${nfmt(r[1])}</text>`;
+      s += `<rect x="${L + i * band}" y="${T}" width="${band}" height="${ph}" fill="transparent" data-tip="${esc(r[2])}" data-ty="${(yt / H).toFixed(3)}"/>`;
+    });
+    const xl = (i, a) => `<text x="${L + i * band + band / 2}" y="${H - 4}" text-anchor="${a}">${esc(rows[i][0])}</text>`;
+    s += xl(0, rows.length > 1 ? "start" : "middle") + (rows.length > 1 ? xl(iLast, "end") : "");
+    return `<div class="yt-chart">${s}</svg></div>`;
+  }
+  function ytRetention(pts) {  // [[share of the short, watching ratio, vs similar]]; one line, one reference line
+    const W = 320, H = 130, L = 30, R = 34, T = 12, B = 18, pw = W - L - R, ph = H - T - B;
+    const top = Math.max(1, Math.ceil(Math.max(...pts.map((p) => p[1])) * 4) / 4);
+    const X = (f) => L + f * pw, Y = (v) => T + ph - v / top * ph;
+    const all = [[0, pts[0][1]], ...pts];
+    const line = all.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("");
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="how much of the short people watch">`;
+    [0, 0.5].forEach((t) => { s += `<line x1="${L}" x2="${L + pw}" y1="${Y(t)}" y2="${Y(t)}" stroke="#2a2c31"/><text x="${L - 5}" y="${Y(t) + 3}" text-anchor="end">${Math.round(t * 100)}%</text>`; });
+    s += `<path d="${line}L${X(1)},${Y(0)}L${X(0)},${Y(0)}Z" fill="rgba(47,155,255,.1)"/>`;
+    s += `<line x1="${L}" x2="${L + pw}" y1="${Y(1)}" y2="${Y(1)}" stroke="#8c8f96" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${L - 5}" y="${Y(1) + 3}" text-anchor="end">100%</text>`;
+    s += `<path d="${line}" fill="none" stroke="#2f9bff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const e = pts[pts.length - 1];
+    s += `<circle cx="${X(e[0])}" cy="${Y(e[1])}" r="5" fill="#2f9bff" stroke="#1c1d21" stroke-width="2"/><text class="val" x="${X(e[0]) + 8}" y="${Y(e[1]) + 4}">${Math.round(e[1] * 100)}%</text>`;
+    s += `<text x="${L}" y="${H - 3}">start</text><text x="${L + pw}" y="${H - 3}" text-anchor="end">end</text>`;
+    pts.forEach((p, i) => { const x0 = i ? X((pts[i - 1][0] + p[0]) / 2) : L, x1 = i < pts.length - 1 ? X((p[0] + pts[i + 1][0]) / 2) : L + pw;
+      s += `<rect x="${x0}" y="${T}" width="${x1 - x0}" height="${ph}" fill="transparent" data-tip="${Math.round(p[0] * 100)}% in: ${Math.round(p[1] * 100)}% still watching${p[2] ? (p[2] >= .6 ? ", better than most" : p[2] <= .4 ? ", below most" : ", about average") : ""}" data-ty="${(Y(p[1]) / H).toFixed(3)}"/>`; });
+    return `<div class="yt-chart">${s}</svg></div>`;
+  }
+  function planYoutube() {
+    const C = data.channel;
+    if (!C) return `<div class="empty">no youtube numbers yet: they arrive with the morning report.</div>`;
+    const A = C.analytics, T = A ? A.totals : null, AV = (A && A.videos) || {}, RET = (A && A.retention) || {};
+    const pub = (C.videos || []).filter((v) => v.status === "public").slice().reverse();
+    const sched = (C.videos || []).filter((v) => v.status === "scheduled");
+    const tile = (n, l, d) => `<div class="stat"><b>${esc(n)}</b><span>${esc(l)}</span>${d == null ? "" : `<span class="dl ${d > 0 ? "" : d < 0 ? "dn" : "flat"}">${d > 0 ? "+" : ""}${esc(nfmt(d))}${d < 0 ? "" : ""}</span>`}</div>`;
+    const net = T ? T.subs_gained - T.subs_lost : null;
+    let h = `<div class="stats" style="margin-top:0">` + tile(nfmt(C.subscribers), "subscribers", net) + tile(nfmt(C.views), "views") +
+      (T ? tile(mins(T.minutes), "watched") + tile(T.avg_pct ? Math.round(T.avg_pct) + "%" : "–", "of each short, on average") +
+        tile(nfmt(T.engaged || T.views), "engaged views") + tile(nfmt(T.likes), "likes")
+        : tile(pub.length, "shorts public") + tile(nfmt(pub.reduce((a, v) => a + v.likes, 0)), "likes") + tile(sched.length, "scheduled")) + `</div>`;
+    if (!A) h += `<div class="yt-note"><b>watch time, how much of each short people watch, and where viewers come from</b> show up here once you've given read-only youtube analytics access at the pc (it's a task on your board). until then these are youtube's public counts.</div>`;
+    else if (C.analytics_stale) h += `<div class="yt-note">the analytics part couldn't be refreshed (${esc(C.analytics_note)}), so it's from ${esc(dayLabel(C.analytics_stale))}.</div>`;
+    // views by day: the analytics api's own days, or (before that) the change between the app's daily refreshes
+    let days = [];
+    if (A && A.daily && A.daily.length) days = A.daily.slice(-28).map((d) => [shortDate(d[0]), d[1], `${ytDay(d[0])}: ${nfmt(d[1])} views, ${mins(d[3])} watched` + (d[4] ? `, ${d[4] > 0 ? "+" : ""}${d[4]} subscribers` : "")]);
+    else { const hs = C.history || []; days = hs.slice(1).slice(-28).map((x, i) => { const g = Math.max(0, x[1] - hs[i][1]); return [shortDate(x[0]), g, `${ytDay(x[0])}: +${nfmt(g)} views since the day before`]; }); }
+    h += `<div class="sec"><span>views by day</span><span class="cnt">${A ? "from " + esc(shortDate(A.from)) : "public counts"}</span></div><div class="yt-card">`;
+    if (days.length >= 2) {
+      h += ytColumns(days, "views by day") + `<details class="yt-tbl"><summary>as a table</summary><table><tr><th>day</th><th>views</th></tr>` +
+        days.slice().reverse().map((d) => `<tr><td>${esc(d[0])}</td><td>${esc(nfmt(d[1]))}</td></tr>`).join("") + `</table></details>`;
+    } else h += `<p class="fine" style="margin:0">the chart starts once there are two days of numbers.</p>`;
+    h += `</div>`;
+    // every public short, newest first; tap one for how much of it people watch
+    h += `<div class="sec"><span>the shorts</span><span class="cnt">${pub.length} public${sched.length ? ", " + sched.length + " scheduled" : ""}</span></div><div class="pbox">`;
+    h += pub.length ? pub.map((v) => {
+      const a = AV[v.id], r = RET[v.id];
+      return `<details class="yt-v"><summary><span><span class="tt">${esc(v.title)}</span><span class="dt">${esc(ytDay(v.out))} · ${esc(nfmt(v.likes))} likes · ${esc(nfmt(v.comments))} comments</span></span>` +
+        `<span class="n">${esc(nfmt(v.views))}<small>views</small></span>` +
+        (a && a.avg_pct ? `<span class="yt-meter"><i><b style="width:${Math.min(100, a.avg_pct)}%"></b></i>${Math.round(a.avg_pct)}% watched</span>` : "") + `</summary><div class="ytbody">` +
+        (r && r.length ? `<h3 style="margin:2px 0 6px;font-size:12px;color:var(--ash)">how much of it people watch</h3>` + ytRetention(r) : A ? `<p class="fine">no retention curve yet: youtube needs more views first.</p>` : "") +
+        (a ? `<div class="yt-facts"><span>average watch <b>${esc(msec(a.avg_s))}</b></span><span>watched <b>${esc(mins(a.minutes))}</b></span><span>shares <b>${esc(nfmt(a.shares))}</b></span><span>subscribers <b>${a.subs ? "+" : ""}${esc(nfmt(a.subs))}</b></span></div>` : "") +
+        `<a class="yt-open" href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener">open on youtube ›</a></div></details>`;
+    }).join("") : `<div class="empty" style="padding:18px">nothing public yet.</div>`;
+    h += `</div>`;
+    if (sched.length) h += `<p class="fine">next out: ${esc(sched[0].title)}, ${esc(ytDay(sched[0].out))} at ${esc(hhmm(sched[0].out))}.</p>`;
+    // where viewers came from
+    if (A && A.traffic && A.traffic.length) {
+      const tv = A.traffic.reduce((s, t) => s + t[1], 0) || 1, mx = Math.max(...A.traffic.map((t) => t[1]), 1);
+      h += `<div class="sec"><span>where viewers came from</span><span class="cnt">share of views</span></div><div class="yt-card">` +
+        A.traffic.slice(0, 8).map((t) => `<div class="yt-tr"><span>${esc(TRAFFIC[t[0]] || t[0].toLowerCase().replace(/_/g, " "))}</span><span class="ytb"><i style="width:${(t[1] / mx * 78).toFixed(1)}%"></i><span>${Math.round(t[1] / tv * 100)}%</span></span></div>`).join("") + `</div>`;
+    }
+    if ((C.comments || []).length) {
+      const title = Object.fromEntries((C.videos || []).map((v) => [v.id, v.title]));
+      h += `<div class="sec"><span>newest comments</span></div><div class="pbox">` + C.comments.map((c) =>
+        `<div class="yt-com"><span class="dt">${esc(dayLabel(c.at))} on ${esc(title[c.video] || "the channel")}</span>${esc(c.text)}</div>`).join("") + `</div>`;
+    }
+    h += `<p class="fine">updated ${esc(dayLabel(C.at))} at ${esc(hhmm(C.at))}: every morning at 07:45, and with the mon, wed and fri email at 18:00. ${A ? "watch time and % watched run a day or two behind youtube's public counts." : ""}</p>`;
+    return h;
+  }
+  function ytTip(e) {  // tap or hover a bar or a point: its numbers in a small label above it
+    const t = e.target.closest && e.target.closest("[data-tip]"), ch = t && t.closest(".yt-chart");
+    $("#plan").querySelectorAll(".yt-tip").forEach((x) => { if (!ch || x.parentNode !== ch) x.remove(); });
+    if (!ch) return;
+    let tip = ch.querySelector(".yt-tip");
+    if (!tip) { tip = document.createElement("div"); tip.className = "yt-tip"; ch.appendChild(tip); }
+    tip.textContent = t.dataset.tip;
+    const box = ch.getBoundingClientRect(), r = t.getBoundingClientRect(), w = tip.offsetWidth;
+    tip.style.left = Math.min(Math.max(r.left + r.width / 2 - box.left, w / 2), box.width - w / 2) + "px";
+    tip.style.top = (+t.dataset.ty * box.height) + "px";
   }
   function planSchedule() {
     const L = PL.lib, weeks = [...new Set(L.sched.map((s) => s.week))].sort((a, b) => a - b);
@@ -2107,6 +2265,8 @@
     PL.q = e.target.value; PL.shown = 60;
     clearTimeout(qT); qT = setTimeout(drawTopics, 120);
   };
+  $("#plan").addEventListener("pointerover", ytTip);
+  $("#plan").addEventListener("pointerdown", ytTip);
   $("#plan").addEventListener("input", onQuery);
   $("#plan").addEventListener("search", onQuery, true);
   $("#plan").addEventListener("keydown", (e) => { if (e.target.id === "pl-q" && e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
