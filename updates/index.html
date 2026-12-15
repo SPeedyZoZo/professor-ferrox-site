@@ -178,6 +178,7 @@
   .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); border: 2px solid var(--slate); }
   .from { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; color: var(--ash); }
   .from .k { text-transform: lowercase; }
+  .from .k .kp { color: var(--ash); }
   .subj { font-weight: 800; font-size: 16px; line-height: 1.3; color: var(--bone); margin-top: 1px; }
   .snip { color: var(--ash); font-size: 14px; line-height: 1.4; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2;
     -webkit-box-orient: vertical; overflow: hidden; }
@@ -868,7 +869,8 @@
     signoff: { label: "signed off", icon: "check", c: "#7d8a5a" },
     digest: { label: "morning report", icon: "sun", c: "#cbb89d" },
     warning: { label: "heads-up", icon: "alert", c: "#cbb89d" },
-    error: { label: "error", icon: "x", c: "#b5523b" },
+    error: { label: "still broken", icon: "x", c: "#b5523b" },
+    fixed: { label: "fixed", icon: "check", c: "#8c8f96" },
   };
   const FILTERS = [
     ["all", "all", () => true], ["review", "for you", (u) => u.kind === "review"],
@@ -943,7 +945,7 @@
       const nf = u.files.length;
       h += `<div class="mail ${latest ? "latest open" : ""} ${unread.has(u.id) ? "unread" : "read"}" role="button" tabindex="0" data-id="${esc(u.id)}">
         <span class="av" style="border-color:${k.c}">${ICON[k.icon](k.c)}</span>
-        <span><span class="from"><span class="k" style="color:${k.c}">${k.label}</span><span>${nf ? `<span class="clip" title="${nFiles(nf)}">${ICON.clip("#8c8f96")}${nf}</span>` : ""}${u.approx ? esc(shortDate(u.ts)) : esc(hhmm(u.ts))}</span></span>
+        <span><span class="from"><span class="k" style="color:${k.c}">${k.label}${u.phase != null ? ` <span class="kp">· phase ${u.phase}</span>` : ""}</span><span>${nf ? `<span class="clip" title="${nFiles(nf)}">${ICON.clip("#8c8f96")}${nf}</span>` : ""}${u.approx ? esc(shortDate(u.ts)) : esc(hhmm(u.ts))}</span></span>
         <span class="subj" style="display:block">${latest ? '<span class="tag-latest">latest</span>' : ""}${esc(u.title)}</span>
         ${u.snippet ? `<span class="snip">${esc(u.snippet)}</span>` : ""}
         ${u.body ? `<span class="body">${esc(u.body)}</span>` : ""}${strip(u.files)}</span></div>`;
@@ -989,7 +991,7 @@
     h += col("doing", "in progress", "#cbb89d", active.map((p) => phaseCard(p, p.started ? "started " + shortDate(p.started) : p.status, true)));
     h += col("next", "up next", "#8c8f96", next.map((p) => phaseCard(p, "", false)));
     const done = signed.slice().reverse().map((p) => phaseCard(p, "signed off " + shortDate(p.signed), false))
-      .concat((data.done_actions || []).slice().reverse().map((a) => actionCard(a, false)));
+      .concat((data.done_actions || []).slice().sort((x, y) => ((y.done || "") > (x.done || "") ? 1 : (y.done || "") < (x.done || "") ? -1 : 0)).map((a) => actionCard(a, false)));  // newest done first
     h += col("done", "done", "#7d8a5a", done);
     h += `</div><div class="swipe">swipe for more columns →</div>`;
     $("#board").innerHTML = h;
@@ -1038,7 +1040,7 @@
   const svKey = (s) => s.id + "@" + (s.ver || "");
   const svF = (s) => SV.fb[svKey(s)] || (SV.fb[svKey(s)] = { v: "", notes: [] });
   const svHas = (f) => !!(f && (f.v || (f.notes && f.notes.length)));
-  const svToReview = () => svList().filter((s) => s.state === "review" && !svHas(SV.fb[svKey(s)])).length;
+  const svToReview = () => svList().filter((s) => (s.state === "review" || s.state === "review-new") && !svHas(SV.fb[svKey(s)])).length;
   const mmss = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
   const THUMB = '<path d="M7 10v11H3V10z"/><path d="M7 10l4.5-7a2.2 2.2 0 0 1 3.5 2.2L14 10h5.6a2 2 0 0 1 2 2.3l-1.3 7A2 2 0 0 1 18.3 21H7"/>';
   const SVG = (inner, extra) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"${extra || ""}>${inner}</svg>`;
@@ -1049,9 +1051,16 @@
     play: '<svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M8 5l11 7-11 7z"/></svg>',
     pause: '<svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
   };
-  const ST = { review: ["waiting for your review", ""], liked: ["you liked it: it uploads (private) at the next nightly run", "ok"],
-    redo: ["being changed after your feedback", "no"], uploaded: ["uploaded, private: schedule it in youtube studio", "ok"],
-    pilot: ["pilot: you approved it in phase 5", "ok"] };
+  // 2026-12-15: uploaded shorts show what youtube says; pilots and extras never upload
+  const ST = { review: ["waiting for your review", ""], "review-new": ["new version: waiting for your review (the old one stays on youtube until you like this)", ""], liked: ["you liked it: it uploads (private) at the next nightly run", "ok"],
+    phone: ["you liked it: post it from your phone (it's a task on your board)", "ok"],
+    redo: ["being changed after your feedback", "no"], uploaded: ["uploaded, private, not scheduled yet", "no"],
+    scheduled: ["on youtube: goes public at 17:00 on its day", "ok"], "posted-scheduled": ["you posted it: goes public at 17:00 on its day", "ok"],
+    public: ["public on youtube", "ok"], heard: ["you liked it", "ok"],
+    pilot: ["pilot: approved in phase 5. it only goes out if it gets a date", "ok"] };
+  // your like or dislike shows straight away, before the next publish catches up
+  const svState = (s, f) => s.state !== "review" && s.state !== "review-new" ? s.state : f.v === "down" ? "redo"
+    : f.v === "up" ? (s.series === "extra" ? "heard" : s.series === "lore" && s.full ? "phone" : "liked") : s.state;
   function svText() {
     const lines = [];
     svList().forEach((s) => {
@@ -1079,7 +1088,7 @@
       return;
     }
     el.innerHTML = `<div class="sv-top" id="sv-top"></div><div class="sv-feed" id="sv-feed">` + list.map((s, i) => {
-      const f = SV.fb[svKey(s)] || { v: "", notes: [] }, st = ST[s.state] || ["", ""];
+      const f = SV.fb[svKey(s)] || { v: "", notes: [] }, st = ST[svState(s, f)] || ["", ""];
       return `<div class="sv-item" data-i="${i}"><div class="sv-frame">
         <video playsinline loop preload="none" ${SV.muted ? "muted" : ""}></video>
         <div class="sv-load">tap to load</div><div class="sv-flash"></div>
@@ -1202,6 +1211,8 @@
     it.querySelector('[data-sv="down"]').classList.toggle("on", f.v === "down");
     it.querySelector('[data-sv="note"] .n').textContent = (f.notes || []).length || "comment";
     const rp = it.querySelector(".rp"); if (rp) rp.textContent = FB.replies[svKey(s)] ? "claude replied: tap to read" : "";
+    const stEl = it.querySelector(".sv-meta .st"), st = ST[svState(s, f)] || ["", ""];
+    if (stEl) { stEl.textContent = st[0]; stEl.className = "st " + st[1]; }
     svTop(); const bs = $("#b-shorts"), nr = svToReview(); bs.hidden = !nr; bs.textContent = nr;
   }
   $("#shorts").addEventListener("click", (e) => {
@@ -1633,16 +1644,19 @@
     const sh = P.shape || [];
     if (sh.length) {
       const end = Math.max(...sh.map((b) => b.to));
-      h += `<div class="sec"><span>the shape of one short</span><span class="cnt">about ${end} seconds</span></div><div class="pbox" style="padding:12px 12px 6px">`;
+      // 2026-12-15: the beats, not seconds. Weekday shorts run as long as the idea needs (up to 2:59) since 12 dec,
+      // so the old "about 54 seconds" timings only give the rough proportions.
+      h += `<div class="sec"><span>the shape of one short</span><span class="cnt">the beats, in order</span></div><div class="pbox" style="padding:12px 12px 6px">`;
       h += `<div class="shape">` + sh.map((b, i) => { const w = (b.to - b.from) / end * 300;
         return `<i style="flex:${b.to - b.from};background:${BEAT_C[i % BEAT_C.length]}">${b.beat.length * 6.4 < w - 8 ? esc(b.beat) : ""}</i>`; }).join("") + `</div>`;
-      h += `<div class="shape-axis"><span>0 s</span><span>${end} s</span></div>`;
-      h += sh.map((b, i) => `<div class="beat"><i style="background:${BEAT_C[i % BEAT_C.length]}"></i><span class="tm">${b.last ? "last 2 s" : b.from + "–" + b.to + " s"}</span><span class="bt"><b>${esc(b.beat)}</b>: ${esc(b.what)}</span></div>`).join("") + `</div>`;
+      h += `<div class="shape-axis"><span>start</span><span>end</span></div>`;
+      h += sh.map((b, i) => `<div class="beat"><i style="background:${BEAT_C[i % BEAT_C.length]}"></i><span class="tm">${b.last ? "at the end" : i === 0 ? "first 2 s" : "then"}</span><span class="bt"><b>${esc(b.beat)}</b>: ${esc(b.what)}</span></div>`).join("") +
+        `<p class="fine" style="margin:8px 0 4px">weekday shorts run as long as the idea needs, up to 2:59. the lore shorts stay under a minute, for their song.</p></div>`;
     }
     const cy = P.cycle || [];
     if (cy.length) h += `<div class="sec"><span>how a week of shorts gets made</span></div><div class="pbox cyc">` +
       cy.map((s) => `<div class="rw"><span class="top"><span class="who" style="background:${WHO_C[s.who] || "#8c8f96"}">${esc(s.who)}</span>${esc(s.when)}</span><span class="x" style="color:var(--bone);font-size:14px">${esc(s.what)}</span></div>`).join("") +
-      `</div><p class="fine">the weekly jobs switch on in phase 6. the morning report already runs.</p>`;
+      `</div><p class="fine">these have run on their own since 7 dec. times are uk time.</p>`;
     return h;
   }
   // ---------- plan: youtube (2026-12-15). tools/analytics.py fills data.channel: the data api's counts always, and
